@@ -1,3 +1,7 @@
+[![The cover of the CRM Pro overview](images/00-cover.png)](docs/crm-pro-overview.pdf)
+
+**[Read the overview (PDF)](docs/crm-pro-overview.pdf)** · one page: what it is, the modules, the stack, and what is in the repository
+
 # CRM Pro
 
 A business management platform for small businesses. One codebase covers ten business types: a company signs up, picks its industry, and gets the workspace that fits it. Gyms get members, subscriptions and QR check-in; restaurants get tables, orders and a menu; teachers get students, courses, attendance and grades; everyone else gets the general CRM with customers, deals, activities and campaigns.
@@ -111,4 +115,4 @@ Two notes: `deploy.sh` uses `sed -i`, which needs `sed -i ''` on macOS. And `fir
 
 ## Licence
 
-No licence file is included.
+MIT, see [LICENSE](LICENSE). The written documents and images are © 2026 Adham Reda.
