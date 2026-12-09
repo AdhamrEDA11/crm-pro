@@ -111,7 +111,7 @@ Two notes: `deploy.sh` uses `sed -i`, which needs `sed -i ''` on macOS. And `fir
 
 - `ed.js` (294 KB) is an earlier copy of the education module. No page loads it; `edu.js` is the one in use. It is kept here because it was in the source folder.
 - `app.js` checks `config/version` on load, and the rules only let signed-in users read it, so anonymous visitors log a `permission-denied` warning in the console. Harmless, but noisy.
-- The usage numbers on the landing page (2,400+ active users, 98% satisfaction, 850+ gyms) are marketing copy; nothing in the code produces them.
+- The landing page carries only figures the code backs up: ten business types from the module grid, three dedicated modules, two languages, and free forever. It no longer claims usage, revenue or satisfaction numbers, because nothing in the code produces them.
 
 ## Licence
 
