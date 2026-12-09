@@ -1,0 +1,337 @@
+/* ============================================================
+   GYM MOBILE FIX  –  responsive overrides for gym_*.js pages
+   All inline-style grids are overridden via [style*="..."]
+   ============================================================ */
+
+/* ── Shared: tables need horizontal scroll on mobile ──────── */
+#gymMembersContent .card,
+#gymSubsContent    .card,
+#gymPayContent     .card,
+#gymExpContent     .card,
+#gymPTContent      .card,
+#gymBlacklistContent .card {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+#gymMembersContent table,
+#gymSubsContent table,
+#gymPayContent table,
+#gymExpContent table,
+#gymPTContent table,
+#gymBlacklistContent table { min-width: 560px; }
+
+/* ── Shared: inputs / buttons touch-friendly ──────────────── */
+#gymMembersContent input,
+#gymMembersContent select,
+#gymSubsContent    input,
+#gymSubsContent    select,
+#gymAttContent     input,
+#gymAttContent     select,
+#gymPayContent     input,
+#gymPayContent     select,
+#gymExpContent     input,
+#gymExpContent     select,
+#gymPTContent      input,
+#gymPTContent      select,
+#gymSettContent    input,
+#gymSettContent    select,
+#gymStaffContent   input,
+#gymStaffContent   select { min-height: 44px; font-size: 14px !important; }
+
+/* ============================================================
+   MOBILE breakpoint
+   ============================================================ */
+@media (max-width: 768px) {
+
+  .page-body { padding: 12px !important; }
+
+  /* ── DASHBOARD ── */
+
+  /* 4-col KPI → 2×2 */
+  #gymDashContent [style*="grid-template-columns:repeat(4,1fr)"],
+  #gymDashContent [style*="grid-template-columns: repeat(4,1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* cleanup banner: stack on mobile */
+  #gymDashContent [style*="display:flex;align-items:center;justify-content:space-between;gap:12px"] {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+
+  /* 2-col content grids → 1 col */
+  #gymDashContent [style*="grid-template-columns:1fr 1fr"],
+  #gymDashContent [style*="grid-template-columns: 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* ── MEMBERS ── */
+
+  /* header row: wrap */
+  #gymMembersContent > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  #gymMembersContent > div:first-child > div:last-child {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  #gymMembersContent > div:first-child > div:last-child .btn {
+    flex: 1 1 calc(50% - 6px) !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    font-size: 13px !important;
+  }
+  #gymMembersContent #gymMemberSearch { width: 100% !important; }
+
+  /* ── SUBSCRIPTIONS ── */
+
+  /* KPI row 4-col → 2×2 */
+  #gymSubsContent [style*="grid-template-columns:repeat(4,1fr)"],
+  #gymSubsContent [style*="grid-template-columns: repeat(4,1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* plan-count boxes already handled above */
+
+  /* filter toolbar */
+  #gymSubsContent .card > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #gymSubsContent .card > div:first-child > div[style*="display:flex;gap:6px"] {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  #gymSubsContent .card > div:first-child select,
+  #gymSubsContent .card > div:first-child input  { width: 100% !important; }
+
+  /* top action bar */
+  #gymSubsContent > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #gymSubsContent > div:first-child button { width: 100% !important; justify-content: center !important; }
+
+  /* ── ATTENDANCE ── */
+
+  /* 4-col KPI → 2×2 */
+  #gymAttContent [style*="grid-template-columns:repeat(4,1fr)"],
+  #gymAttContent [style*="grid-template-columns: repeat(4,1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* check-in + today list: stack */
+  #gymAttContent [style*="grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px"],
+  #gymAttContent [style*="grid-template-columns: 1fr 1fr;gap:16px;margin-bottom:16px"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* stats charts: stack */
+  #gymAttContent [style*="grid-template-columns:1fr 1fr;gap:16px"],
+  #gymAttContent [style*="grid-template-columns: 1fr 1fr;gap:16px"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* ── PAYMENTS ── */
+
+  /* 3-col KPI → 1 col */
+  #gymPayContent [style*="grid-template-columns:repeat(3,1fr)"],
+  #gymPayContent [style*="grid-template-columns: repeat(3,1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* payments filter toolbar */
+  #gymPayContent .card > div:first-child {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  #gymPayContent .card > div:first-child input,
+  #gymPayContent .card > div:first-child select { min-width: 0 !important; }
+
+  /* ── EXPENSES ── */
+
+  /* 4-col KPI → 2×2 */
+  #gymExpContent [style*="grid-template-columns:repeat(4,1fr)"],
+  #gymExpContent [style*="grid-template-columns: repeat(4,1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* two-col cards: stack */
+  #gymExpContent [style*="grid-template-columns:1fr 1fr"],
+  #gymExpContent [style*="grid-template-columns: 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* action bar */
+  #gymExpContent > div[style*="display:flex;align-items:center;justify-content:space-between"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #gymExpContent > div[style*="display:flex;align-items:center;justify-content:space-between"] .btn {
+    width: 100% !important; justify-content: center !important;
+  }
+
+  /* ── PT SESSIONS ── */
+
+  /* 4-col KPI → 2×2 */
+  #gymPTContent [style*="grid-template-columns:repeat(4,1fr)"],
+  #gymPTContent [style*="grid-template-columns: repeat(4,1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* today sessions auto-fill → 1 col */
+  #gymPTContent [style*="grid-template-columns:repeat(auto-fill,minmax(250px"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* action bar */
+  #gymPTContent > div[style*="display:flex;align-items:center;justify-content:space-between"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #gymPTContent > div[style*="display:flex;align-items:center;justify-content:space-between"] .btn {
+    width: 100% !important; justify-content: center !important;
+  }
+  #gymPTContent > div[style*="display:flex;align-items:center;justify-content:space-between"] > div {
+    flex-wrap: wrap !important; gap: 8px !important; width: 100% !important;
+  }
+  #gymPTContent #ptTrainerFilter { width: 100% !important; }
+
+  /* ── TRAINERS ── */
+
+  /* action row */
+  #gymTrainersContent > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #gymTrainersContent > div:first-child .btn {
+    width: 100% !important; justify-content: center !important;
+  }
+
+  /* cards auto-fill → 1 col */
+  #gymTrainersContent [style*="grid-template-columns:repeat(auto-fill,minmax(280px"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* ── CLASSES ── */
+
+  #gymClassesContent > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #gymClassesContent > div:first-child .btn {
+    width: 100% !important; justify-content: center !important;
+  }
+  #gymClassesContent [style*="grid-template-columns:repeat(auto-fill,minmax(280px"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* ── BLACKLIST ── */
+
+  /* 3-col KPI → keep 1fr 1fr or single */
+  #gymBlacklistContent [style*="grid-template-columns:repeat(3,1fr)"],
+  #gymBlacklistContent [style*="grid-template-columns: repeat(3,1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* action row */
+  #gymBlacklistContent > div[style*="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  #gymBlacklistContent > div[style*="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px"] .btn {
+    width: 100% !important; justify-content: center !important;
+  }
+
+  /* ── STAFF ── */
+
+  /* 3-col KPI → 1fr 1fr */
+  #gymStaffContent [style*="grid-template-columns:repeat(3,1fr)"],
+  #gymStaffContent [style*="grid-template-columns: repeat(3,1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* 2-col layout → 1 col */
+  #gymStaffContent [style*="grid-template-columns:1fr 1fr"],
+  #gymStaffContent [style*="grid-template-columns: 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* ── SETTINGS ── */
+
+  /* profile hero: stack avatar and text */
+  #gymSettContent > div:first-child {
+    flex-direction: column !important;
+    text-align: center !important;
+    gap: 12px !important;
+    padding: 20px 16px !important;
+  }
+  #gymSettContent > div:first-child > div:last-child {
+    width: 100% !important;
+  }
+
+  /* 4-col stats → 2×2 */
+  #gymSettContent [style*="grid-template-columns:repeat(4,1fr)"],
+  #gymSettContent [style*="grid-template-columns: repeat(4,1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* 3-col stats → 1fr 1fr */
+  #gymSettContent [style*="grid-template-columns:repeat(3,1fr)"],
+  #gymSettContent [style*="grid-template-columns: repeat(3,1fr)"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* account + edit side-by-side → stack */
+  #gymSettContent [style*="grid-template-columns:1.1fr 1fr"],
+  #gymSettContent [style*="grid-template-columns: 1.1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* gym info 2-col → 1 col */
+  #gymSettContent [style*="grid-template-columns:1fr 1fr;gap:14px"],
+  #gymSettContent [style*="grid-template-columns: 1fr 1fr;gap:14px"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* GPS geofencing 3-col → 1 col */
+  #gymSettContent [style*="grid-template-columns:1fr 1fr 1fr"],
+  #gymSettContent [style*="grid-template-columns: 1fr 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* whatsapp test+save buttons: full width */
+  #gymSettContent [style*="display:flex;gap:8px"] .btn,
+  #gymSettContent [style*="display:flex;gap:10px"] .btn {
+    flex: 1 !important; justify-content: center !important;
+  }
+
+} /* end @media 768px */

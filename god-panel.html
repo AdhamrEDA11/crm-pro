@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOD PANEL · CRM Pro</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡</text></svg>">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>!function(){var t=localStorage.getItem("gp_theme")||"dark";document.documentElement.setAttribute("data-theme",t)}();</script>
+<link rel="stylesheet" href="gp.css">
+</head>
+<body>
+
+<!-- ══════════════════ LOGIN ══════════════════ -->
+<div id="loginScreen">
+  <div class="login-bg">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="grid-lines"></div>
+  </div>
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-mark"><i class="fas fa-shield-halved"></i></div>
+      <div>
+        <div class="login-title">GOD PANEL</div>
+        <div class="login-sub">CRM Pro · Super Admin</div>
+      </div>
+    </div>
+    <p class="login-hint">لوحة التحكم السرية — الوصول محظور على غير المصرح لهم.</p>
+
+    <label class="lbl">Email Address</label>
+    <input class="inp" type="email" id="god_email" placeholder="admin@example.com" autocomplete="email">
+
+    <label class="lbl">Password</label>
+    <div class="inp-wrap">
+      <input class="inp" type="password" id="god_pass" placeholder="••••••••" autocomplete="current-password">
+      <button class="eye-btn" id="eyeBtn" onclick="toggleEye()" type="button"><i class="fas fa-eye" id="eyeIcon"></i></button>
+    </div>
+
+    <button class="login-btn primary" id="emailLoginBtn" onclick="doEmailLogin()">
+      <i class="fas fa-sign-in-alt" id="emailIcon"></i>
+      <i class="fas fa-circle-notch fa-spin" id="emailSpin" style="display:none;"></i>
+      <span id="emailTxt" data-t="signIn">Sign In</span>
+    </button>
+
+    <div class="divider"><span>or</span></div>
+
+    <button class="login-btn google" id="googleLoginBtn" onclick="doGoogleLogin()">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.3-8.16 2.3-6.26 0-11.57-3.58-13.47-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      <span id="googleTxt" data-t="signInGoogle">Sign in with Google</span>
+    </button>
+
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ APP ══════════════════ -->
+<div id="app">
+  <div class="timer-bar" id="timerBar"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-mark"><i class="fas fa-shield-halved"></i></div>
+      <div>
+        <div class="sb-name">GOD PANEL</div>
+        <div class="sb-sub" data-t="superAdmin">SUPER ADMIN</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="sb-group" data-t="overview">Overview</div>
+      <div class="sb-item active" data-page="dashboard" onclick="nav(this)">
+        <i class="fas fa-gauge-high"></i><span data-t="dashboard">Dashboard</span>
+      </div>
+
+      <div class="sb-group" data-t="usersGroup">Users</div>
+      <div class="sb-item" data-page="users" onclick="nav(this)">
+        <i class="fas fa-users"></i><span data-t="allUsers">All Users</span>
+        <span class="sb-chip green" id="sbUserCount">…</span>
+      </div>
+      <div class="sb-item" data-page="banned" onclick="nav(this)">
+        <i class="fas fa-ban"></i><span data-t="banned">Banned</span>
+        <span class="sb-chip red" id="sbBannedCount" style="display:none">0</span>
+      </div>
+
+      <div class="sb-group" data-t="finance">Finance</div>
+      <div class="sb-item" data-page="payments" onclick="nav(this)">
+        <i class="fas fa-credit-card"></i><span data-t="payments">Payments</span>
+        <!-- Feature: pending payments chip -->
+        <span class="sb-chip amber" id="sbPayPending" style="display:none">0</span>
+      </div>
+
+      <div class="sb-group" data-t="system">System</div>
+      <div class="sb-item" data-page="issues" onclick="nav(this)">
+        <i class="fas fa-triangle-exclamation"></i><span data-t="issues">Issues</span>
+        <span class="sb-chip red" id="sbIssuesCount" style="display:none">0</span>
+      </div>
+      <div class="sb-item" data-page="logs" onclick="nav(this)">
+        <i class="fas fa-terminal"></i><span data-t="auditLogs">Audit Logs</span>
+      </div>
+      <div class="sb-item" data-page="firebase" onclick="nav(this)" data-role-require="superadmin">
+        <i class="fas fa-fire" style="color:#ff6d00;"></i><span>Firebase</span>
+        <span class="sb-chip" id="sbReadsChip" style="background:rgba(255,109,0,.18);color:#ffb340;font-size:.58rem;">SPARK</span>
+      </div>
+      <div class="sb-item" data-page="analytics" onclick="nav(this)">
+        <i class="fas fa-chart-line"></i><span data-t="analytics">Analytics</span>
+      </div>
+
+      <div class="sb-group" data-t="management">Management</div>
+      <div class="sb-item" data-page="announcements" onclick="nav(this)">
+        <i class="fas fa-bullhorn"></i><span data-t="announcements">Announcements</span>
+      </div>
+      <div class="sb-item" data-page="admins" onclick="nav(this)" data-role-require="superadmin">
+        <i class="fas fa-users-gear"></i><span>Sub-Admins</span>
+      </div>
+      <div class="sb-item" data-page="settings" onclick="nav(this)">
+        <i class="fas fa-sliders"></i><span data-t="settings">Settings</span>
+      </div>
+    </nav>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-av" id="sbAv">SA</div>
+        <div class="sb-uinfo">
+          <div class="sb-uname" id="sbUname">Loading…</div>
+          <div class="sb-urole" data-t="superAdmin">SUPER ADMIN</div>
+        </div>
+        <button class="sb-logout" onclick="doLogout()" title="Sign out">
+          <i class="fas fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="mob-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="topbar-title" id="topbarTitle" data-t="dashboard">Dashboard</div>
+    <div class="topbar-search">
+      <i class="fas fa-magnifying-glass"></i>
+      <input type="text" id="globalSearch" placeholder="Search users…  ⌘K" oninput="globalSearchFn(this.value)">
+    </div>
+    <div class="topbar-right">
+      <!-- Language toggle button -->
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">🇸🇦 AR</button>
+      <!-- Theme toggle button — PART 3 -->
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Switch to Light Mode" aria-label="Toggle theme">
+        <i class="fas fa-sun" id="themeIcon"></i>
+      </button>
+      <div class="reads-pill" id="readsPill" title="Firestore reads today (50,000/day limit)">
+        <i class="fas fa-database"></i>
+        <span id="readCounter">0</span> reads
+      </div>
+      <div class="topbar-clock" id="topbarTime">--:--:--</div>
+      <div id="inactWarn" class="inact-warn" style="display:none;">
+        <i class="fas fa-clock"></i> <span id="inactCount">5</span>m
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="pg-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card blue"><div class="stat-ico"><i class="fas fa-users"></i></div><div class="stat-n" id="st-users">—</div><div class="stat-l" data-t="totalUsers">Total Users</div><div class="stat-d" id="st-users-d"></div></div>
+        <div class="stat-card green"><div class="stat-ico"><i class="fas fa-user-check"></i></div><div class="stat-n" id="st-active">—</div><div class="stat-l" data-t="active">Active</div><div class="stat-d" id="st-active-d"></div></div>
+        <div class="stat-card amber"><div class="stat-ico"><i class="fas fa-coins"></i></div><div class="stat-n" id="st-revenue">—</div><div class="stat-l" data-t="revenue">Revenue</div><div class="stat-d" id="st-revenue-d"></div></div>
+        <div class="stat-card red"><div class="stat-ico"><i class="fas fa-triangle-exclamation"></i></div><div class="stat-n" id="st-issues">—</div><div class="stat-l" data-t="openIssues">Open Issues</div><div class="stat-d" id="st-issues-d"></div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title" data-t="newRegistrations">New Registrations</span><button class="btn ghost sm" onclick="nav(document.querySelector('[data-page=users]'))" data-t="viewAll">View All →</button></div>
+          <div class="tbl-wrap"><table><thead><tr><th>User</th><th>Type</th><th>Joined</th><th>Status</th></tr></thead><tbody id="dash-users"><tr><td colspan="4" class="lc"><span class="loader"></span></td></tr></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title" data-t="openIssuesPanel">Open Issues</span><button class="btn ghost sm" onclick="nav(document.querySelector('[data-page=issues]'))" data-t="viewAll">View All →</button></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Reporter</th><th>Issue</th><th>Priority</th></tr></thead><tbody id="dash-issues"><tr><td colspan="3" class="lc"><span class="loader"></span></td></tr></tbody></table></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:1.1rem;">
+        <div class="panel-head"><span class="panel-title" data-t="businessBreakdown">Business Breakdown</span><span class="mono-sm" id="dash-date"></span></div>
+        <div class="panel-body" id="dash-breakdown"></div>
+      </div>
+    </div>
+
+    <!-- ── USERS ── -->
+    <div class="page" id="pg-users">
+      <div class="filter-bar">
+        <div class="search-inp"><i class="fas fa-magnifying-glass"></i><input class="f-inp" type="text" id="userSearch" data-tp="searchUsers" placeholder="Search name, email, phone…" oninput="filterUsers()"></div>
+        <!-- BUG FIX #3: Added general_sales option -->
+        <select class="f-sel" id="userTypeFilter" onchange="filterUsers()">
+          <option value="" data-t="allTypes">All Types</option>
+          <option value="gym">Gym</option>
+          <option value="restaurant">Restaurant</option>
+          <option value="teacher_crm">Education</option>
+          <option value="clinic">Clinic</option>
+          <option value="retail">Retail</option>
+          <option value="ngo">NGO</option>
+          <option value="real">Real Estate</option>
+          <option value="general_sales">General Sales</option>
+          <option value="other">Other</option>
+        </select>
+        <select class="f-sel" id="userPlanFilter" onchange="filterUsers()">
+          <option value="" data-t="allPlans">All Plans</option>
+          <option value="free">Free</option>
+          <option value="basic">Basic</option>
+          <option value="pro">Pro</option>
+          <option value="enterprise">Enterprise</option>
+        </select>
+        <select class="f-sel" id="userStatusFilter" onchange="filterUsers()">
+          <option value="" data-t="allStatus">All Status</option>
+          <option value="active">Active</option>
+          <option value="banned">Banned</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        <div class="ml-auto row-gap">
+          <span class="count-pill" id="userCount"></span>
+          <button class="btn ghost sm" onclick="exportUsersCSV()" title="Export CSV"><i class="fas fa-file-csv"></i> CSV</button>
+          <button class="btn ghost sm" onclick="exportUsersPDF()" title="Export PDF"><i class="fas fa-file-pdf"></i> PDF</button>
+          <button class="btn accent sm" onclick="loadUsers(true)"><i class="fas fa-rotate-right"></i> <span data-t="refresh">Refresh</span></button>
+        </div>
+      </div>
+      <div class="bulk-bar" id="bulkBar">
+        <i class="fas fa-check-square" style="color:var(--accent);"></i>
+        <span id="bulkCount">0 selected</span>
+        <button class="btn warn sm" onclick="bulkBan()"><i class="fas fa-ban"></i> <span data-t="banAction">Ban</span></button>
+        <button class="btn danger sm" onclick="bulkDelete()"><i class="fas fa-trash"></i> <span data-t="deleteAction">Delete</span></button>
+        <button class="btn ghost sm" onclick="clearSelection()" style="margin-left:auto;"><i class="fas fa-xmark"></i> <span data-t="clearAction">Clear</span></button>
+      </div>
+      <div class="panel">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;"><input type="checkbox" id="selectAllChk" onchange="toggleSelectAll(this.checked)"></th>
+                <th data-sort-table="users" data-sort-field="displayName" onclick="sortUsers('displayName')" style="cursor:pointer;">User <i class="sort-icon fas fa-sort"></i></th>
+                <th data-sort-table="users" data-sort-field="projectType" onclick="sortUsers('projectType')" style="cursor:pointer;">Type <i class="sort-icon fas fa-sort"></i></th>
+                <th data-sort-table="users" data-sort-field="plan" onclick="sortUsers('plan')" style="cursor:pointer;">Plan <i class="sort-icon fas fa-sort"></i></th>
+                <th>Phone</th>
+                <th data-sort-table="users" data-sort-field="createdAt" onclick="sortUsers('createdAt')" style="cursor:pointer;">Registered <i class="sort-icon fas fa-sort"></i></th>
+                <th data-sort-table="users" data-sort-field="lastLogin" onclick="sortUsers('lastLogin')" style="cursor:pointer;">Last Login <i class="sort-icon fas fa-sort"></i></th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"><tr><td colspan="9" class="lc"><span class="loader"></span></td></tr></tbody>
+          </table>
+          <div id="pagination-users" style="display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;font-size:.78rem;color:var(--sub);border-top:1px solid var(--border);flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BANNED ── -->
+    <div class="page" id="pg-banned">
+      <div class="filter-bar">
+        <span class="count-pill" id="bannedCount"></span>
+        <button class="btn success sm" id="restoreAllBtn" onclick="restoreAllBanned()" style="margin-left:auto;">
+          <i class="fas fa-rotate-left"></i> Restore All
+        </button>
+        <button class="btn accent sm" onclick="loadBanned(true)"><i class="fas fa-rotate-right"></i> <span data-t="refresh">Refresh</span></button>
+      </div>
+      <!-- Banned Bulk Action Bar -->
+      <div class="bulk-bar" id="bannedBulkBar">
+        <span id="bannedBulkCount" style="font-size:.82rem;font-weight:700;"></span>
+        <button class="btn success sm" onclick="bulkUnban()"><i class="fas fa-rotate-left"></i> Unban Selected</button>
+        <button class="btn ghost sm" onclick="clearBannedSelection()"><i class="fas fa-xmark"></i> Clear</button>
+      </div>
+      <div class="panel">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th style="width:36px;"><input type="checkbox" class="chk" id="bannedSelectAll" onchange="toggleSelectAllBanned(this.checked)" title="Select all"></th>
+              <th>User</th><th>Type</th><th>Date</th><th>Reason</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="banned-tbody"><tr><td colspan="6" class="lc"><span class="loader"></span></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PAYMENTS ── -->
+    <div class="page" id="pg-payments">
+      <div class="stat-grid three">
+        <div class="stat-card green"><div class="stat-ico"><i class="fas fa-circle-check"></i></div><div class="stat-n" id="pay-total">—</div><div class="stat-l" data-t="collected">Collected</div></div>
+        <div class="stat-card amber"><div class="stat-ico"><i class="fas fa-clock"></i></div><div class="stat-n" id="pay-pending">—</div><div class="stat-l" data-t="pendingLabel">Pending</div></div>
+        <div class="stat-card red"><div class="stat-ico"><i class="fas fa-xmark-circle"></i></div><div class="stat-n" id="pay-failed">—</div><div class="stat-l" data-t="failedLabel">Failed</div></div>
+      </div>
+      <div class="filter-bar">
+        <div class="search-inp"><i class="fas fa-magnifying-glass"></i><input class="f-inp" type="text" id="paySearch" data-tp="searchPayment" placeholder="Search user or amount…" oninput="filterPayments()"></div>
+        <select class="f-sel" id="payStatusFilter" onchange="filterPayments()">
+          <option value="" data-t="allStatuses">All Status</option>
+          <option value="paid">Paid</option>
+          <option value="pending">Pending</option>
+          <option value="failed">Failed</option>
+          <option value="refunded">Refunded</option>
+        </select>
+        <input class="f-inp" type="month" id="payMonthFilter" onchange="filterPayments()" style="max-width:160px;">
+        <div class="ml-auto row-gap">
+          <button class="btn ghost sm" onclick="exportPaymentsCSV()"><i class="fas fa-download"></i> <span data-t="csvExport">CSV</span></button>
+          <button class="btn accent sm" onclick="loadPayments(true)"><i class="fas fa-rotate-right"></i> <span data-t="refresh">Refresh</span></button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort-table="payments" data-sort-field="userName" onclick="sortPayments('userName')" style="cursor:pointer;">User <i class="sort-icon fas fa-sort"></i></th>
+                <th data-sort-table="payments" data-sort-field="amount" onclick="sortPayments('amount')" style="cursor:pointer;">Amount <i class="sort-icon fas fa-sort"></i></th>
+                <th>Method</th>
+                <th data-sort-table="payments" data-sort-field="createdAt" onclick="sortPayments('createdAt')" style="cursor:pointer;">Date <i class="sort-icon fas fa-sort"></i></th>
+                <th>Plan</th>
+                <th data-sort-table="payments" data-sort-field="status" onclick="sortPayments('status')" style="cursor:pointer;">Status <i class="sort-icon fas fa-sort"></i></th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pay-tbody"><tr><td colspan="7" class="lc"><span class="loader"></span></td></tr></tbody>
+          </table>
+          <div id="pagination-payments" style="display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;font-size:.78rem;color:var(--sub);border-top:1px solid var(--border);flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ISSUES ── -->
+    <div class="page" id="pg-issues">
+      <div class="filter-bar">
+        <div class="search-inp"><i class="fas fa-magnifying-glass"></i><input class="f-inp" type="text" id="issueSearch" data-tp="searchIssues" placeholder="Search issues…" oninput="filterIssues()"></div>
+        <select class="f-sel" id="issueStatusFilter" onchange="filterIssues()">
+          <option value="" data-t="allStatus">All Status</option>
+          <option value="open">Open</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+        </select>
+        <select class="f-sel" id="issuePriorityFilter" onchange="filterIssues()">
+          <option value="" data-t="allPriority">All Priority</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <div class="ml-auto row-gap">
+          <span class="count-pill" id="issueCount"></span>
+          <button class="btn accent sm" onclick="loadIssues(true)"><i class="fas fa-rotate-right"></i> <span data-t="refresh">Refresh</span></button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort-table="issues" data-sort-field="userName" onclick="sortIssues('userName')" style="cursor:pointer;">User <i class="sort-icon fas fa-sort"></i></th>
+                <th>Title</th>
+                <th>Type</th>
+                <th data-sort-table="issues" data-sort-field="createdAt" onclick="sortIssues('createdAt')" style="cursor:pointer;">Date <i class="sort-icon fas fa-sort"></i></th>
+                <th data-sort-table="issues" data-sort-field="priority" onclick="sortIssues('priority')" style="cursor:pointer;">Priority <i class="sort-icon fas fa-sort"></i></th>
+                <th>Assigned</th>
+                <th data-sort-table="issues" data-sort-field="status" onclick="sortIssues('status')" style="cursor:pointer;">Status <i class="sort-icon fas fa-sort"></i></th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="issues-tbody"><tr><td colspan="7" class="lc"><span class="loader"></span></td></tr></tbody>
+          </table>
+          <div id="pagination-issues" style="display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;font-size:.78rem;color:var(--sub);border-top:1px solid var(--border);flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AUDIT LOGS ── -->
+    <div class="page" id="pg-logs">
+      <div class="filter-bar">
+        <div class="search-inp"><i class="fas fa-magnifying-glass"></i><input class="f-inp" type="text" id="logSearch" data-tp="searchLogs" placeholder="Search logs…" oninput="filterLogs()"></div>
+        <select class="f-sel" id="logActionFilter" onchange="filterLogs()">
+          <option value="" data-t="allActions">All Actions</option>
+          <option value="login">Login</option><option value="logout">Logout</option>
+          <option value="ban">Ban</option><option value="unban">Unban</option>
+          <option value="delete_user">Delete User</option>
+          <option value="payment_update">Payment Update</option>
+          <option value="issue_update">Issue Update</option>
+          <option value="announcement">Announcement</option>
+          <option value="extend_sub">Extend Subscription</option>
+        </select>
+        <button class="btn accent sm" onclick="loadLogs()" style="margin-left:auto;"><i class="fas fa-rotate-right"></i> <span data-t="refresh">Refresh</span></button>
+      </div>
+      <div class="log-list" id="logs-list"><div class="empty"><span class="loader"></span></div></div>
+    </div>
+
+    <!-- ── ANALYTICS ── -->
+    <div class="page" id="pg-analytics">
+      <div class="filter-bar">
+        <button class="btn accent sm" onclick="loadAnalytics(true)" style="margin-left:auto;"><i class="fas fa-rotate-right"></i> <span data-t="refresh">Refresh</span></button>
+      </div>
+      <div class="analytics-grid">
+        <div class="panel span2">
+          <div class="panel-head"><span class="panel-title" data-t="regs14">Registrations — Last 14 Days</span></div>
+          <div class="panel-body"><div id="chart-regs" style="height:150px;"></div></div>
+        </div>
+        <div class="panel span2">
+          <div class="panel-head"><span class="panel-title" data-t="rev6">Revenue — Last 6 Months</span></div>
+          <div class="panel-body"><div id="chart-rev" style="height:150px;"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title" data-t="bizTypes">Business Types</span></div>
+          <div class="panel-body" id="analytics-types"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title" data-t="userActivity">User Activity</span></div>
+          <div class="panel-body" id="analytics-activity"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title" data-t="issueRes">Issue Resolution</span></div>
+          <div class="panel-body" id="analytics-issues"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title" data-t="planDist">Plan Distribution</span></div>
+          <div class="panel-body" id="analytics-plans"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ANNOUNCEMENTS ── -->
+    <div class="page" id="pg-announcements">
+      <div class="ann-grid">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title"><i class="fas fa-pen" style="color:var(--accent);margin-right:.4rem;"></i><span data-t="newAnn">New Announcement</span></span></div>
+          <div class="panel-body">
+            <label class="lbl" data-t="annTitleLbl">Title</label>
+            <input class="inp" type="text" id="annTitle" placeholder="Announcement title…" style="margin-bottom:.85rem;">
+            <label class="lbl" data-t="annMsg">Message</label>
+            <textarea class="inp ta" id="annBody" rows="4" placeholder="Write your announcement…" style="margin-bottom:.85rem;"></textarea>
+            <label class="lbl" data-t="annTarget">Target Users</label>
+            <select class="f-sel" id="annTarget" style="display:block;width:100%;margin-bottom:.75rem;">
+              <option value="all">All Users</option>
+              <option value="gym">Gym Users</option>
+              <option value="restaurant">Restaurant Users</option>
+              <option value="teacher_crm">Education Users</option>
+              <option value="clinic">Clinic Users</option>
+              <!-- BUG FIX: these were missing -->
+              <option value="retail">Retail Users</option>
+              <option value="ngo">NGO Users</option>
+              <option value="real">Real Estate Users</option>
+              <option value="general_sales">General Sales Users</option>
+              <option value="other">Other Users</option>
+            </select>
+            <label class="lbl" data-t="annType">Type</label>
+            <select class="f-sel" id="annType" style="display:block;width:100%;margin-bottom:1.25rem;">
+              <option value="info">ℹ️ Info</option>
+              <option value="warning">⚠️ Warning</option>
+              <option value="success">✅ Success</option>
+              <option value="update">🚀 Update</option>
+              <option value="maintenance">🔧 Maintenance</option>
+            </select>
+            <button class="btn accent" style="width:100%;" onclick="sendAnnouncement()">
+              <i class="fas fa-paper-plane"></i> <span data-t="sendAnn">Send Announcement</span>
+            </button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title" data-t="sentAnns">Sent Announcements</span><button class="btn ghost sm" onclick="loadAnnouncements()"><i class="fas fa-rotate-right"></i></button></div>
+          <div id="ann-list"><div class="empty"><span class="loader"></span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <!-- ══ SUB-ADMINS PAGE ══ -->
+    <div class="page" id="pg-admins">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;">
+        <div>
+          <div style="font-size:1.05rem;font-weight:700;">Sub-Admin Management</div>
+          <div style="font-size:.78rem;color:var(--sub);margin-top:.2rem;">Control who can access GOD PANEL and what they can do.</div>
+        </div>
+        <button class="btn accent sm" onclick="openAddAdmin()" data-role-require="superadmin">
+          <i class="fas fa-plus"></i> Add Admin
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title"><i class="fas fa-users-gear" style="color:var(--accent);margin-right:.4rem;"></i> All Sub-Admins</span>
+          <span id="adminsCount" style="font-size:.75rem;color:var(--sub);"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Admin</th>
+                <th>Role</th>
+                <th>2FA</th>
+                <th>Status</th>
+                <th>Added</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admins-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Role Guide -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.75rem;margin-top:1.25rem;">
+        <div class="panel" style="border:1px solid rgba(108,99,255,.25);">
+          <div class="panel-body" style="padding:1rem;">
+            <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;">
+              <span style="width:28px;height:28px;border-radius:8px;background:rgba(108,99,255,.2);display:flex;align-items:center;justify-content:center;"><i class="fas fa-crown" style="color:var(--accent);font-size:.75rem;"></i></span>
+              <span style="font-weight:700;font-size:.85rem;">SuperAdmin</span>
+            </div>
+            <ul style="font-size:.75rem;color:var(--sub);padding-left:1rem;line-height:1.8;">
+              <li>Full access to everything</li>
+              <li>Manage sub-admins</li>
+              <li>Delete users permanently</li>
+              <li>View Firestore rules</li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel" style="border:1px solid rgba(0,212,170,.25);">
+          <div class="panel-body" style="padding:1rem;">
+            <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;">
+              <span style="width:28px;height:28px;border-radius:8px;background:rgba(0,212,170,.15);display:flex;align-items:center;justify-content:center;"><i class="fas fa-shield-halved" style="color:var(--green);font-size:.75rem;"></i></span>
+              <span style="font-weight:700;font-size:.85rem;">Admin</span>
+            </div>
+            <ul style="font-size:.75rem;color:var(--sub);padding-left:1rem;line-height:1.8;">
+              <li>Ban / Unban users</li>
+              <li>Manage payments</li>
+              <li>Resolve issues</li>
+              <li>Cannot delete permanently</li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel" style="border:1px solid rgba(136,136,170,.25);">
+          <div class="panel-body" style="padding:1rem;">
+            <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;">
+              <span style="width:28px;height:28px;border-radius:8px;background:rgba(136,136,170,.12);display:flex;align-items:center;justify-content:center;"><i class="fas fa-eye" style="color:var(--sub);font-size:.75rem;"></i></span>
+              <span style="font-weight:700;font-size:.85rem;">Viewer</span>
+            </div>
+            <ul style="font-size:.75rem;color:var(--sub);padding-left:1rem;line-height:1.8;">
+              <li>Read-only access</li>
+              <li>View all data</li>
+              <li>Cannot modify anything</li>
+              <li>Cannot export data</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+        <div class="page" id="pg-settings">
+      <div class="settings-grid">
+        <!-- 2FA Card — Full Width -->
+        <div class="panel" style="grid-column:1/-1;">
+          <div class="panel-head">
+            <span class="panel-title"><i class="fas fa-shield-halved" style="color:var(--accent);margin-right:.4rem;"></i> Two-Factor Authentication</span>
+          </div>
+          <div class="panel-body">
+            <div id="twoFAStatusBox"><div class="skeleton-cell" style="height:56px;border-radius:10px;"></div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title"><i class="fas fa-database" style="color:var(--accent);margin-right:.4rem;"></i><span data-t="firestoreUsage">Firestore Read Usage</span></span></div>
+          <div class="panel-body">
+            <div class="reads-big"><span id="reads-n">0</span><small>/ 50,000</small></div>
+            <div class="reads-track"><div class="reads-fill" id="reads-fill"></div></div>
+            <div class="reads-meta"><span id="reads-pct">0%</span> of daily limit used (Spark Plan)</div>
+            <button class="btn ghost sm" style="width:100%;margin-top:1rem;" onclick="RC.reset();RC.render();showToast('Read counter reset.')"><i class="fas fa-rotate-left"></i> <span data-t="resetCounter">Reset Counter</span></button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title"><i class="fas fa-clock" style="color:var(--amber);margin-right:.4rem;"></i><span data-t="autoLogout">Auto-Logout Timer</span></span></div>
+          <div class="panel-body">
+            <label class="lbl">Inactivity timeout (minutes)</label>
+            <div style="display:flex;gap:.75rem;margin-top:.5rem;">
+              <input class="inp" type="number" id="inactSetting" min="5" max="120" value="30" style="max-width:120px;">
+              <button class="btn accent" onclick="saveInactSetting()"><i class="fas fa-check"></i> <span data-t="save">Save</span></button>
+            </div>
+            <p class="hint-text" data-t="inactHint">Auto-logout after this period of inactivity.</p>
+          </div>
+        </div>
+        <!-- ══ FIREBASE PLAN — FULL WIDTH ══ -->
+        <div class="panel fb-plan-panel" style="grid-column:1/-1;">
+          <div class="panel-head" style="border-bottom:1px solid rgba(255,109,0,.15);padding-bottom:.85rem;">
+            <span class="panel-title" style="display:flex;align-items:center;gap:.6rem;">
+              <span style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#ff6d00,#ffb340);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(255,109,0,.35);">
+                <i class="fas fa-fire" style="color:#fff;font-size:.85rem;"></i>
+              </span>
+              <span>
+                <span style="font-size:.95rem;font-weight:700;color:var(--text);" data-t="firebaseInfo">Firebase — تفاصيل الخطة</span>
+                <span style="display:block;font-size:.7rem;font-weight:400;color:var(--sub);margin-top:.1rem;">Firebase Spark Plan · Free Tier</span>
+              </span>
+            </span>
+            <div style="display:flex;align-items:center;gap:.6rem;margin-left:auto;">
+              <span style="padding:.28rem .75rem;border-radius:20px;background:linear-gradient(135deg,rgba(255,109,0,.2),rgba(255,179,64,.15));border:1px solid rgba(255,109,0,.3);font-size:.65rem;font-weight:700;color:#ffb340;letter-spacing:.06em;text-transform:uppercase;">🔥 SPARK FREE</span>
+              <a href="https://console.firebase.google.com/project/crm-pro-v2-c965b" target="_blank" class="btn ghost sm" style="font-size:.7rem;"><i class="fas fa-arrow-up-right-from-square"></i> Console</a>
+            </div>
+          </div>
+
+          <div class="panel-body" style="padding:0;">
+
+            <!-- ── TOP INFO ROW ── -->
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--border);">
+              <div class="fb-info-cell">
+                <span class="fb-info-label"><i class="fas fa-fingerprint"></i> Project ID</span>
+                <code class="fb-info-val">crm-pro-v2-c965b</code>
+              </div>
+              <div class="fb-info-cell" style="border-left:1px solid var(--border);">
+                <span class="fb-info-label"><i class="fas fa-code-branch"></i> Firebase SDK</span>
+                <code class="fb-info-val">v10.12.0</code>
+              </div>
+              <div class="fb-info-cell" style="border-left:1px solid var(--border);">
+                <span class="fb-info-label"><i class="fas fa-shield-halved"></i> Auth Methods</span>
+                <code class="fb-info-val">Email + Google</code>
+              </div>
+              <div class="fb-info-cell" style="border-left:1px solid var(--border);">
+                <span class="fb-info-label"><i class="fas fa-globe"></i> Hosting URL</span>
+                <a href="https://crm-pro-v2-c965b.web.app" target="_blank" class="fb-info-val" style="color:var(--accent);text-decoration:none;font-size:.72rem;">crm-pro-v2-c965b.web.app ↗</a>
+              </div>
+            </div>
+
+            <!-- ── LIMITS GRID ── -->
+            <div style="padding:1.25rem 1.4rem;">
+              <div style="font-size:.7rem;font-weight:700;color:var(--sub);letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem;">حدود خطة Spark اليومية / الشهرية</div>
+
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;">
+
+                <!-- Firestore Reads -->
+                <div class="fb-limit-card">
+                  <div class="fb-limit-head">
+                    <span class="fb-limit-icon" style="background:rgba(92,138,255,.15);color:var(--accent);"><i class="fas fa-book-open"></i></span>
+                    <div>
+                      <div class="fb-limit-name">Firestore Reads</div>
+                      <div class="fb-limit-period">يومي</div>
+                    </div>
+                    <code class="fb-limit-cap">50,000</code>
+                  </div>
+                  <div class="fb-bar-track">
+                    <div class="fb-bar-fill" id="fb-reads-fill" style="background:linear-gradient(90deg,var(--accent),var(--accent2));"></div>
+                  </div>
+                  <div class="fb-limit-meta"><span id="fb-reads-used">— </span> مستخدم · <span id="fb-reads-left">—</span> متبقي</div>
+                </div>
+
+                <!-- Firestore Writes -->
+                <div class="fb-limit-card">
+                  <div class="fb-limit-head">
+                    <span class="fb-limit-icon" style="background:rgba(0,229,160,.12);color:var(--green);"><i class="fas fa-pen-to-square"></i></span>
+                    <div>
+                      <div class="fb-limit-name">Firestore Writes</div>
+                      <div class="fb-limit-period">يومي</div>
+                    </div>
+                    <code class="fb-limit-cap">20,000</code>
+                  </div>
+                  <div class="fb-bar-track">
+                    <div class="fb-bar-fill" style="width:2%;background:linear-gradient(90deg,var(--green),#00d4ff);"></div>
+                  </div>
+                  <div class="fb-limit-meta">غير محسوب محلياً</div>
+                </div>
+
+                <!-- Firestore Deletes -->
+                <div class="fb-limit-card">
+                  <div class="fb-limit-head">
+                    <span class="fb-limit-icon" style="background:rgba(255,64,96,.12);color:var(--red);"><i class="fas fa-trash"></i></span>
+                    <div>
+                      <div class="fb-limit-name">Firestore Deletes</div>
+                      <div class="fb-limit-period">يومي</div>
+                    </div>
+                    <code class="fb-limit-cap">20,000</code>
+                  </div>
+                  <div class="fb-bar-track">
+                    <div class="fb-bar-fill" style="width:1%;background:linear-gradient(90deg,var(--red),var(--amber));"></div>
+                  </div>
+                  <div class="fb-limit-meta">غير محسوب محلياً</div>
+                </div>
+
+                <!-- Firestore Storage -->
+                <div class="fb-limit-card">
+                  <div class="fb-limit-head">
+                    <span class="fb-limit-icon" style="background:rgba(139,92,246,.15);color:var(--accent2);"><i class="fas fa-database"></i></span>
+                    <div>
+                      <div class="fb-limit-name">Firestore Storage</div>
+                      <div class="fb-limit-period">إجمالي</div>
+                    </div>
+                    <code class="fb-limit-cap">1 GB</code>
+                  </div>
+                  <div class="fb-bar-track">
+                    <div class="fb-bar-fill" style="width:8%;background:linear-gradient(90deg,var(--accent2),#f472b6);"></div>
+                  </div>
+                  <div class="fb-limit-meta">تقريباً &lt; 100 MB مستخدم</div>
+                </div>
+
+                <!-- Hosting Storage -->
+                <div class="fb-limit-card">
+                  <div class="fb-limit-head">
+                    <span class="fb-limit-icon" style="background:rgba(0,212,255,.12);color:var(--cyan);"><i class="fas fa-server"></i></span>
+                    <div>
+                      <div class="fb-limit-name">Hosting Storage</div>
+                      <div class="fb-limit-period">إجمالي</div>
+                    </div>
+                    <code class="fb-limit-cap">10 GB</code>
+                  </div>
+                  <div class="fb-bar-track">
+                    <div class="fb-bar-fill" style="width:3%;background:linear-gradient(90deg,var(--cyan),var(--accent));"></div>
+                  </div>
+                  <div class="fb-limit-meta">Static files hosted</div>
+                </div>
+
+                <!-- Hosting Bandwidth -->
+                <div class="fb-limit-card">
+                  <div class="fb-limit-head">
+                    <span class="fb-limit-icon" style="background:rgba(255,179,64,.12);color:var(--amber);"><i class="fas fa-wifi"></i></span>
+                    <div>
+                      <div class="fb-limit-name">Hosting Transfer</div>
+                      <div class="fb-limit-period">يومي</div>
+                    </div>
+                    <code class="fb-limit-cap">360 MB</code>
+                  </div>
+                  <div class="fb-bar-track">
+                    <div class="fb-bar-fill" style="width:5%;background:linear-gradient(90deg,var(--amber),#ff6d00);"></div>
+                  </div>
+                  <div class="fb-limit-meta">Bandwidth / day</div>
+                </div>
+
+                <!-- Auth -->
+                <div class="fb-limit-card">
+                  <div class="fb-limit-head">
+                    <span class="fb-limit-icon" style="background:rgba(0,229,160,.12);color:#4ade80;"><i class="fas fa-users"></i></span>
+                    <div>
+                      <div class="fb-limit-name">Authentication</div>
+                      <div class="fb-limit-period">شهري</div>
+                    </div>
+                    <code class="fb-limit-cap">10,000</code>
+                  </div>
+                  <div class="fb-bar-track">
+                    <div class="fb-bar-fill" id="fb-auth-fill" style="background:linear-gradient(90deg,#4ade80,var(--cyan));"></div>
+                  </div>
+                  <div class="fb-limit-meta" id="fb-auth-meta">— مستخدم مسجل</div>
+                </div>
+
+                <!-- Cloud Storage -->
+                <div class="fb-limit-card">
+                  <div class="fb-limit-head">
+                    <span class="fb-limit-icon" style="background:rgba(244,114,182,.12);color:#f472b6;"><i class="fas fa-cloud"></i></span>
+                    <div>
+                      <div class="fb-limit-name">Cloud Storage</div>
+                      <div class="fb-limit-period">إجمالي</div>
+                    </div>
+                    <code class="fb-limit-cap">5 GB</code>
+                  </div>
+                  <div class="fb-bar-track">
+                    <div class="fb-bar-fill" style="width:1%;background:linear-gradient(90deg,#f472b6,var(--accent2));"></div>
+                  </div>
+                  <div class="fb-limit-meta">File uploads</div>
+                </div>
+
+                <!-- Functions -->
+                <div class="fb-limit-card" style="opacity:.55;">
+                  <div class="fb-limit-head">
+                    <span class="fb-limit-icon" style="background:rgba(120,120,120,.1);color:var(--sub);"><i class="fas fa-bolt"></i></span>
+                    <div>
+                      <div class="fb-limit-name">Cloud Functions</div>
+                      <div class="fb-limit-period">—</div>
+                    </div>
+                    <code class="fb-limit-cap" style="color:var(--red);font-size:.62rem;">غير متاح</code>
+                  </div>
+                  <div class="fb-bar-track" style="background:rgba(255,64,96,.08);">
+                    <div class="fb-bar-fill" style="width:0%;"></div>
+                  </div>
+                  <div class="fb-limit-meta">Blaze plan required</div>
+                </div>
+
+              </div><!-- /limits grid -->
+
+              <!-- ── NETWORK QUOTA ── -->
+              <div style="margin-top:1rem;padding:.85rem 1rem;background:rgba(92,138,255,.05);border:1px solid rgba(92,138,255,.1);border-radius:10px;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:.5rem;">
+                  <i class="fas fa-network-wired" style="color:var(--accent);font-size:.8rem;"></i>
+                  <span style="font-size:.72rem;color:var(--sub);">Firestore Network</span>
+                  <code style="font-size:.72rem;color:var(--text);background:var(--card2);padding:.15rem .4rem;border-radius:4px;">10 GB / شهر</code>
+                </div>
+                <div style="display:flex;align-items:center;gap:.5rem;">
+                  <i class="fas fa-shield-check" style="color:var(--green);font-size:.8rem;"></i>
+                  <span style="font-size:.72rem;color:var(--sub);">Google Auth Identities</span>
+                  <code style="font-size:.72rem;color:var(--text);background:var(--card2);padding:.15rem .4rem;border-radius:4px;">غير محدود</code>
+                </div>
+                <div style="display:flex;align-items:center;gap:.5rem;">
+                  <i class="fas fa-rotate" style="color:var(--amber);font-size:.8rem;"></i>
+                  <span style="font-size:.72rem;color:var(--sub);">Reset يومي</span>
+                  <code style="font-size:.72rem;color:var(--text);background:var(--card2);padding:.15rem .4rem;border-radius:4px;">12:00 AM UTC</code>
+                </div>
+                <div style="margin-left:auto;">
+                  <span style="font-size:.68rem;color:var(--sub);">آخر تحديث للحسابات:</span>
+                  <code id="fb-last-sync" style="font-size:.68rem;color:var(--accent);margin-left:.3rem;">—</code>
+                </div>
+              </div>
+
+              <!-- ── UPGRADE NOTICE ── -->
+              <div style="margin-top:.85rem;padding:.8rem 1rem;background:linear-gradient(135deg,rgba(255,109,0,.07),rgba(255,179,64,.04));border:1px solid rgba(255,109,0,.2);border-radius:10px;display:flex;align-items:center;gap:.75rem;">
+                <i class="fas fa-triangle-exclamation" style="color:#ffb340;font-size:1rem;flex-shrink:0;"></i>
+                <div style="flex:1;">
+                  <div style="font-size:.74rem;font-weight:700;color:#ffb340;margin-bottom:.2rem;">ملاحظة — Spark Plan</div>
+                  <div style="font-size:.68rem;color:var(--sub);line-height:1.5;">بعد تجاوز 50,000 قراءة/يوم، لا يتم قطع الخدمة فوراً ولكن قد يحدث بطء. عند تجاوز حدود Firebase بشكل متكرر، فكّر في الترقية إلى <strong style="color:#ffb340;">Blaze Plan (Pay as you go)</strong>.</div>
+                </div>
+                <a href="https://console.firebase.google.com/project/crm-pro-v2-c965b/usage/details" target="_blank" class="btn sm" style="background:linear-gradient(135deg,#ff6d00,#ffb340);color:#fff;border:none;white-space:nowrap;flex-shrink:0;font-size:.7rem;">
+                  <i class="fas fa-chart-bar"></i> Usage Console
+                </a>
+              </div>
+
+            </div><!-- /padding wrapper -->
+          </div><!-- /panel-body -->
+        </div><!-- /fb-plan-panel -->
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title"><i class="fas fa-download" style="color:var(--green);margin-right:.4rem;"></i><span data-t="dataExport">Data Export</span></span></div>
+          <div class="panel-body" style="display:flex;flex-direction:column;gap:.6rem;">
+            <button class="btn ghost" onclick="exportUsersCSV()" title="Export CSV"><i class="fas fa-file-csv"></i> CSV</button>
+            <button class="btn ghost" onclick="exportUsersPDF()" title="Export PDF"><i class="fas fa-file-pdf"></i> <span data-t="exportUsersPDF">Export All Users PDF</span></button>
+            <button class="btn ghost" onclick="exportPaymentsCSV()"><i class="fas fa-credit-card"></i> <span data-t="exportPayments">Export All Payments CSV</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════════
+         FIREBASE PAGE
+    ══════════════════════════════════════════ -->
+    <div class="page" id="pg-firebase">
+
+      <!-- ── TOP STATS ROW ── -->
+      <div class="fb-stats-row">
+        <div class="fb-stat-card" id="fbsc-reads">
+          <div class="fb-stat-icon" style="background:linear-gradient(135deg,#ff6d00,#ffb340);"><i class="fas fa-book-open"></i></div>
+          <div class="fb-stat-body">
+            <div class="fb-stat-val" id="fbs-reads">0</div>
+            <div class="fb-stat-lbl">Reads اليوم</div>
+            <div class="fb-mini-bar"><div class="fb-mini-fill" id="fbs-reads-fill" style="background:linear-gradient(90deg,#ff6d00,#ffb340);"></div></div>
+            <div class="fb-stat-cap">حد 50,000 / يوم</div>
+          </div>
+        </div>
+        <div class="fb-stat-card">
+          <div class="fb-stat-icon" style="background:linear-gradient(135deg,var(--accent),var(--accent2));"><i class="fas fa-users"></i></div>
+          <div class="fb-stat-body">
+            <div class="fb-stat-val" id="fbs-users">—</div>
+            <div class="fb-stat-lbl">مستخدمين Auth</div>
+            <div class="fb-mini-bar"><div class="fb-mini-fill" id="fbs-users-fill" style="background:linear-gradient(90deg,var(--accent),var(--accent2));"></div></div>
+            <div class="fb-stat-cap">حد 10,000 / شهر</div>
+          </div>
+        </div>
+        <div class="fb-stat-card">
+          <div class="fb-stat-icon" style="background:linear-gradient(135deg,var(--green),var(--cyan));"><i class="fas fa-shield-halved"></i></div>
+          <div class="fb-stat-body">
+            <div class="fb-stat-val" id="fbs-logs">—</div>
+            <div class="fb-stat-lbl">عمليات مسجّلة</div>
+            <div class="fb-mini-bar"><div class="fb-mini-fill" id="fbs-logs-fill" style="width:100%;background:linear-gradient(90deg,var(--green),var(--cyan));"></div></div>
+            <div class="fb-stat-cap">god_audit collection</div>
+          </div>
+        </div>
+        <div class="fb-stat-card">
+          <div class="fb-stat-icon" style="background:linear-gradient(135deg,var(--accent2),#f472b6);"><i class="fas fa-fire"></i></div>
+          <div class="fb-stat-body">
+            <div class="fb-stat-val" style="color:#ffb340;">Spark</div>
+            <div class="fb-stat-lbl">خطة Firebase</div>
+            <div class="fb-mini-bar"><div class="fb-mini-fill" style="width:100%;background:linear-gradient(90deg,#ff6d00,#ffb340);"></div></div>
+            <div class="fb-stat-cap">crm-pro-v2-c965b</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TWO COLUMN LAYOUT ── -->
+      <div class="fb-main-grid">
+
+        <!-- LEFT: AUDIT LOG -->
+        <div class="panel" style="display:flex;flex-direction:column;min-height:0;">
+          <div class="panel-head" style="flex-shrink:0;">
+            <span class="panel-title"><i class="fas fa-clock-rotate-left" style="color:var(--accent);margin-right:.4rem;"></i> سجل العمليات الكامل</span>
+            <button class="btn ghost sm" onclick="loadFirebasePage(true)" style="margin-left:auto;"><i class="fas fa-rotate-right"></i> تحديث</button>
+          </div>
+          <!-- Filter bar -->
+          <div style="padding:.6rem 1rem;border-bottom:1px solid var(--border);display:flex;gap:.5rem;flex-wrap:wrap;flex-shrink:0;">
+            <div class="search-inp" style="flex:1;min-width:140px;">
+              <i class="fas fa-magnifying-glass"></i>
+              <input class="f-inp" type="text" id="fbLogSearch" placeholder="ابحث باسم أو UID أو action…" oninput="filterFbLogs()">
+            </div>
+            <select class="f-sel" id="fbLogAction" onchange="filterFbLogs()" style="min-width:130px;">
+              <option value="">كل العمليات</option>
+              <option value="login">🟢 Login</option>
+              <option value="logout">⚪ Logout</option>
+              <option value="ban">🔴 Ban</option>
+              <option value="unban">🟢 Unban</option>
+              <option value="delete_user">🔴 Delete User</option>
+              <option value="bulk_ban">🔴 Bulk Ban</option>
+              <option value="bulk_delete">🔴 Bulk Delete</option>
+              <option value="extend_sub">🟡 Extend Sub</option>
+              <option value="payment_update">🟡 Payment</option>
+              <option value="issue_update">🔵 Issue Update</option>
+              <option value="issue_reply">🔵 Issue Reply</option>
+              <option value="announcement">🟣 Announcement</option>
+              <option value="restore_all_banned">🟢 Restore Banned</option>
+            </select>
+          </div>
+          <div id="fb-log-list" style="flex:1;overflow-y:auto;"></div>
+        </div>
+
+        <!-- RIGHT: PLAN LIMITS + PROJECT INFO -->
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+
+          <!-- Project Info -->
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title"><i class="fas fa-fire" style="color:#ff6d00;margin-right:.4rem;"></i> Firebase Project</span>
+              <a href="https://console.firebase.google.com/project/crm-pro-v2-c965b" target="_blank" class="btn ghost sm" style="margin-left:auto;font-size:.68rem;"><i class="fas fa-arrow-up-right-from-square"></i> Console</a>
+            </div>
+            <div class="panel-body" style="padding:.75rem 1rem;">
+              <div class="fb-kv"><span>Project ID</span><code>crm-pro-v2-c965b</code></div>
+              <div class="fb-kv"><span>Plan</span><code style="color:#ffb340;">Spark (Free)</code></div>
+              <div class="fb-kv"><span>SDK Version</span><code>10.12.0</code></div>
+              <div class="fb-kv"><span>Auth Methods</span><code>Email + Google</code></div>
+              <div class="fb-kv"><span>Hosting</span>
+                <a href="https://crm-pro-v2-c965b.web.app" target="_blank" style="font-size:.7rem;color:var(--accent);font-family:var(--mono);">crm-pro-v2-c965b.web.app ↗</a>
+              </div>
+              <div class="fb-kv"><span>Region</span><code>us-central1</code></div>
+              <div class="fb-kv"><span>Reset يومي</span><code>12:00 AM UTC</code></div>
+            </div>
+          </div>
+
+          <!-- Spark Limits -->
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title"><i class="fas fa-gauge-high" style="color:var(--amber);margin-right:.4rem;"></i> حدود Spark Plan</span>
+            </div>
+            <div class="panel-body" style="padding:.75rem 1rem;display:flex;flex-direction:column;gap:.65rem;">
+
+              <div class="fb-limit-row">
+                <div class="fb-limit-row-label"><i class="fas fa-book-open" style="color:var(--accent);width:14px;"></i> Reads / يوم</div>
+                <div class="fb-limit-row-bar"><div class="fb-limit-row-fill" id="fbl-reads" style="background:linear-gradient(90deg,#ff6d00,#ffb340);"></div></div>
+                <code class="fb-limit-row-cap"><span id="fbl-reads-n">0</span> / 50K</code>
+              </div>
+              <div class="fb-limit-row">
+                <div class="fb-limit-row-label"><i class="fas fa-pen-to-square" style="color:var(--green);width:14px;"></i> Writes / يوم</div>
+                <div class="fb-limit-row-bar"><div class="fb-limit-row-fill" style="width:3%;background:linear-gradient(90deg,var(--green),var(--cyan));"></div></div>
+                <code class="fb-limit-row-cap">— / 20K</code>
+              </div>
+              <div class="fb-limit-row">
+                <div class="fb-limit-row-label"><i class="fas fa-trash" style="color:var(--red);width:14px;"></i> Deletes / يوم</div>
+                <div class="fb-limit-row-bar"><div class="fb-limit-row-fill" style="width:1%;background:linear-gradient(90deg,var(--red),var(--amber));"></div></div>
+                <code class="fb-limit-row-cap">— / 20K</code>
+              </div>
+              <div class="fb-limit-row">
+                <div class="fb-limit-row-label"><i class="fas fa-database" style="color:var(--accent2);width:14px;"></i> Storage</div>
+                <div class="fb-limit-row-bar"><div class="fb-limit-row-fill" style="width:5%;background:linear-gradient(90deg,var(--accent2),#f472b6);"></div></div>
+                <code class="fb-limit-row-cap">~50MB / 1GB</code>
+              </div>
+              <div class="fb-limit-row">
+                <div class="fb-limit-row-label"><i class="fas fa-users" style="color:var(--cyan);width:14px;"></i> Auth Users</div>
+                <div class="fb-limit-row-bar"><div class="fb-limit-row-fill" id="fbl-auth" style="background:linear-gradient(90deg,var(--cyan),var(--accent));"></div></div>
+                <code class="fb-limit-row-cap"><span id="fbl-auth-n">—</span> / 10K</code>
+              </div>
+              <div class="fb-limit-row">
+                <div class="fb-limit-row-label"><i class="fas fa-server" style="color:var(--sub);width:14px;"></i> Hosting</div>
+                <div class="fb-limit-row-bar"><div class="fb-limit-row-fill" style="width:2%;background:linear-gradient(90deg,var(--sub),var(--accent));"></div></div>
+                <code class="fb-limit-row-cap">~2MB / 10GB</code>
+              </div>
+              <div class="fb-limit-row" style="opacity:.5;">
+                <div class="fb-limit-row-label"><i class="fas fa-bolt" style="color:var(--sub);width:14px;"></i> Functions</div>
+                <div class="fb-limit-row-bar"><div class="fb-limit-row-fill" style="width:0%;"></div></div>
+                <code class="fb-limit-row-cap" style="color:var(--red);">غير متاح</code>
+              </div>
+
+              <div style="margin-top:.25rem;padding:.6rem .75rem;background:rgba(255,109,0,.07);border:1px solid rgba(255,109,0,.18);border-radius:8px;font-size:.67rem;color:var(--sub);line-height:1.6;">
+                <i class="fas fa-triangle-exclamation" style="color:#ffb340;margin-left:.3rem;"></i>
+                عند تجاوز الحدود يومياً فكّر في الترقية لـ <strong style="color:#ffb340;">Blaze Plan</strong>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /right col -->
+      </div><!-- /fb-main-grid -->
+    </div><!-- /pg-firebase -->
+
+  </main>
+</div>
+
+<!-- ══════════════════ MODALS ══════════════════ -->
+
+<!-- USER DETAIL -->
+<div class="overlay" id="userModal">
+  <div class="modal wide">
+    <div class="modal-head"><span class="modal-title"><i class="fas fa-user"></i> User Details</span><button class="close-btn" onclick="closeModal('userModal')"><i class="fas fa-xmark"></i></button></div>
+    <div class="modal-body" id="userModalBody"></div>
+    <div class="modal-foot" id="userModalFoot"></div>
+  </div>
+</div>
+
+<!-- ISSUE DETAIL -->
+<div class="overlay" id="issueModal">
+  <div class="modal wide">
+    <div class="modal-head"><span class="modal-title"><i class="fas fa-triangle-exclamation"></i> Issue Details</span><button class="close-btn" onclick="closeModal('issueModal')"><i class="fas fa-xmark"></i></button></div>
+    <div class="modal-body" id="issueModalBody"></div>
+    <div class="modal-foot" id="issueModalFoot"></div>
+  </div>
+</div>
+
+<!-- PAYMENT DETAIL -->
+<div class="overlay" id="payModal">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title"><i class="fas fa-receipt"></i> Payment Details</span><button class="close-btn" onclick="closeModal('payModal')"><i class="fas fa-xmark"></i></button></div>
+    <div class="modal-body" id="payModalBody"></div>
+    <div class="modal-foot" id="payModalFoot"></div>
+  </div>
+</div>
+
+<!-- EXTEND SUBSCRIPTION -->
+<div class="overlay" id="extModal">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title"><i class="fas fa-calendar-plus"></i> Manage Subscription</span><button class="close-btn" onclick="closeModal('extModal')"><i class="fas fa-xmark"></i></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="extUserId">
+      <label class="lbl">Change Plan</label>
+      <select class="f-sel" id="extPlan" style="display:block;width:100%;margin-bottom:1rem;">
+        <option value="">Keep current plan</option>
+        <option value="free">Free</option>
+        <option value="basic">Basic</option>
+        <option value="pro">Pro</option>
+        <option value="enterprise">Enterprise</option>
+      </select>
+      <label class="lbl">Extend Subscription Until</label>
+      <input class="inp" type="date" id="extDate" style="margin-bottom:1rem;">
+      <label class="lbl">Admin Note (optional)</label>
+      <input class="inp" type="text" id="extNote" placeholder="Reason for extension…">
+    </div>
+    <div class="modal-foot">
+      <button class="btn accent" onclick="saveSubscription()"><i class="fas fa-check"></i> Save Changes</button>
+      <button class="btn ghost" onclick="closeModal('extModal')" style="margin-left:auto;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- BAN REASON MODAL -->
+<div class="overlay" id="banModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fas fa-ban" style="color:var(--red);"></i> Ban User</span>
+      <button class="close-btn" onclick="closeModal('banModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="banUserId">
+      <input type="hidden" id="banUserName">
+      <div style="display:flex;align-items:center;gap:.85rem;padding:.85rem;background:rgba(255,64,96,.06);border:1px solid rgba(255,64,96,.15);border-radius:10px;margin-bottom:1.25rem;">
+        <div style="width:38px;height:38px;border-radius:9px;background:rgba(255,64,96,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fas fa-user-slash" style="color:var(--red);font-size:.9rem;"></i>
+        </div>
+        <div>
+          <div style="font-size:.85rem;font-weight:700;" id="banUserDisplay">—</div>
+          <div style="font-size:.72rem;color:var(--sub);margin-top:2px;">This user will lose access immediately.</div>
+        </div>
+      </div>
+      <label class="lbl">Ban Reason</label>
+      <div style="display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem;">
+        <div class="ban-reason-chips" id="banReasonChips">
+          <button class="reason-chip" onclick="selectReason(this,'Violation of terms')">Violation of terms</button>
+          <button class="reason-chip" onclick="selectReason(this,'Spam or abuse')">Spam or abuse</button>
+          <button class="reason-chip" onclick="selectReason(this,'Fraudulent activity')">Fraudulent activity</button>
+          <button class="reason-chip" onclick="selectReason(this,'Non-payment')">Non-payment</button>
+          <button class="reason-chip" onclick="selectReason(this,'Account security')">Account security</button>
+          <button class="reason-chip" onclick="selectReason(this,'Other')">Other</button>
+        </div>
+      </div>
+      <label class="lbl">Custom Reason (optional)</label>
+      <input class="inp" type="text" id="banReasonInput" placeholder="Add more details…" style="margin-bottom:0;">
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger" style="flex:1;" onclick="confirmBan()"><i class="fas fa-ban"></i> Ban User</button>
+      <button class="btn ghost" onclick="closeModal('banModal')" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirmBox">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon"><i class="fas fa-triangle-exclamation"></i></div>
+    <div class="confirm-title" id="confirmTitle">Are you sure?</div>
+    <div class="confirm-msg" id="confirmMsg">This action cannot be undone.</div>
+    <div class="confirm-btns">
+      <button class="btn danger" id="confirmOk" style="flex:1;">Confirm</button>
+      <button class="btn ghost" onclick="closeConfirm()" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><i id="toastIcon"></i><span id="toastMsg"></span></div>
+
+<script type="module" src="gp.js"></script>
+  <div id="toastContainer" style="position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column-reverse;gap:.5rem;z-index:9999;pointer-events:none;"></div>
+
+<!-- ══ TOTP VERIFY MODAL (at login) ══ -->
+<div class="overlay" id="totpVerifyModal" style="z-index:10001;">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fas fa-shield-halved"></i> Two-Factor Authentication</span>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:1.5rem;">
+      <div style="width:64px;height:64px;border-radius:16px;background:rgba(108,99,255,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+        <i class="fas fa-mobile-screen-button" style="font-size:1.6rem;color:var(--accent);"></i>
+      </div>
+      <div style="font-weight:700;margin-bottom:.35rem;">Enter Verification Code</div>
+      <div style="font-size:.8rem;color:var(--sub);margin-bottom:1.25rem;">Open your authenticator app and enter the 6-digit code.</div>
+      <input class="inp" type="text" id="totpInput" maxlength="6" placeholder="000000"
+             style="text-align:center;font-size:1.6rem;letter-spacing:.4rem;font-family:monospace;padding:.6rem;" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+      <div id="totpErr" style="display:none;color:var(--red);font-size:.78rem;margin-top:.6rem;"></div>
+    </div>
+    <div class="modal-foot" style="justify-content:center;gap:.75rem;">
+      <button class="btn accent" onclick="verify2FA()" style="min-width:140px;"><i class="fas fa-check"></i> Verify</button>
+      <button class="btn ghost sm" onclick="skip2FA()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOTP SETUP MODAL ══ -->
+<div class="overlay" id="totpSetupModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fas fa-qrcode"></i> Setup Two-Factor Authentication</span>
+      <button class="close-btn" onclick="closeModal('totpSetupModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" style="text-align:center;">
+      <div style="font-size:.82rem;color:var(--sub);margin-bottom:1rem;">
+        1. Install Google Authenticator or Authy<br>
+        2. Scan the QR code below<br>
+        3. Enter the 6-digit code to confirm
+      </div>
+      <div id="totpQR" style="display:flex;justify-content:center;margin:1rem 0;min-height:180px;align-items:center;"></div>
+      <div style="margin-bottom:1rem;">
+        <div style="font-size:.7rem;color:var(--sub);margin-bottom:.4rem;">Or enter this secret manually:</div>
+        <code id="totpSecret" style="font-size:.8rem;background:var(--card2);padding:.4rem .75rem;border-radius:8px;letter-spacing:.1rem;border:1px solid var(--border);"></code>
+      </div>
+      <label class="lbl" style="text-align:left;">Verification Code</label>
+      <input class="inp" type="text" id="totpSetupToken" maxlength="6" placeholder="Enter 6-digit code"
+             style="text-align:center;font-size:1.3rem;letter-spacing:.3rem;font-family:monospace;" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+      <div id="totpSetupErr" style="display:none;color:var(--red);font-size:.78rem;margin-top:.6rem;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn accent" onclick="confirmTOTPSetup()"><i class="fas fa-shield-halved"></i> Activate 2FA</button>
+      <button class="btn ghost sm" onclick="closeModal('totpSetupModal')" style="margin-left:auto;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADD/EDIT ADMIN MODAL ══ -->
+<div class="overlay" id="adminModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-head">
+      <span class="modal-title" id="adminModalTitle"><i class="fas fa-user-gear"></i> Add Sub-Admin</span>
+      <button class="close-btn" onclick="closeModal('adminModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Step 1: Search by email from existing users -->
+      <div id="adminSearchStep" style="margin-bottom:1rem;">
+        <label class="lbl">🔍 Search Existing User by Email or Name</label>
+        <div style="position:relative;">
+          <input class="inp" type="text" id="adminUserSearch"
+            placeholder="Type email or name to search…"
+            oninput="adminUserSearchFn(this.value)"
+            autocomplete="off"
+            style="margin-bottom:0;">
+          <div id="adminUserDropdown" style="
+            display:none;position:absolute;top:100%;left:0;right:0;
+            background:var(--card);border:1px solid var(--border);border-radius:10px;
+            max-height:200px;overflow-y:auto;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.18);
+            margin-top:4px;
+          "></div>
+        </div>
+        <div id="adminSelectedUser" style="display:none;margin-top:.6rem;padding:.55rem .8rem;background:var(--bg);border:1px solid var(--green);border-radius:8px;display:flex;align-items:center;gap:.6rem;">
+          <i class="fas fa-circle-check" style="color:var(--green);"></i>
+          <span id="adminSelectedLabel" style="font-size:.82rem;font-weight:600;flex:1;"></span>
+          <button onclick="clearAdminUserSelection()" style="background:none;border:none;cursor:pointer;color:var(--sub);font-size:.8rem;padding:0;">✕</button>
+        </div>
+        <div style="margin-top:.5rem;display:flex;align-items:center;gap:.4rem;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:.72rem;color:var(--sub);white-space:nowrap;">OR enter UID manually</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+      </div>
+
+      <!-- Manual fields (always visible) -->
+      <label class="lbl">Email <span style="color:var(--red);">*</span></label>
+      <input class="inp" type="text" id="adminFormEmail" placeholder="admin@example.com" style="margin-bottom:.75rem;">
+
+      <label class="lbl">Firebase UID <span style="color:var(--red);">*</span>
+        <span style="font-weight:400;color:var(--sub);font-size:.74rem;"> — يُملأ تلقائياً عند الاختيار من البحث</span>
+      </label>
+      <input class="inp" type="text" id="adminFormUid" placeholder="Firebase Auth UID" style="margin-bottom:.75rem;font-family:monospace;font-size:.8rem;">
+
+      <label class="lbl">Display Name</label>
+      <input class="inp" type="text" id="adminFormName" placeholder="Name (optional)" style="margin-bottom:.75rem;">
+
+      <label class="lbl">Role <span style="color:var(--red);">*</span></label>
+      <select class="inp" id="adminFormRole" style="margin-bottom:.4rem;">
+        <option value="viewer">👁️ Viewer — مشاهدة فقط، بدون أي تعديل</option>
+        <option value="admin">🛡️ Admin — حظر / مدفوعات / مشاكل</option>
+      </select>
+
+      <!-- Role explanation cards -->
+      <div id="roleHint" style="margin-bottom:.75rem;padding:.55rem .75rem;border-radius:8px;font-size:.78rem;line-height:1.55;background:var(--bg);border:1px solid var(--border);"></div>
+
+      <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;">
+        <input type="checkbox" id="adminFormActive" checked style="width:16px;height:16px;">
+        <label for="adminFormActive" style="font-size:.82rem;">Active — يقدر يدخل على الباقل</label>
+      </div>
+
+      <div id="adminFormErr" style="display:none;color:var(--red);font-size:.78rem;margin-top:.5rem;padding:.4rem .6rem;background:rgba(239,68,68,.08);border-radius:6px;border:1px solid rgba(239,68,68,.2);"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn accent sm" onclick="saveAdmin()"><i class="fas fa-check"></i> حفظ</button>
+      <button class="btn ghost sm" onclick="closeModal('adminModal')" style="margin-left:auto;">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ASSIGN ISSUE MODAL ══ -->
+<div class="overlay" id="assignModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <span class="modal-title"><i class="fas fa-user-plus"></i> Assign Issue</span>
+      <button class="close-btn" onclick="closeModal('assignModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="assignModalBody"></div>
+    <div class="modal-foot" id="assignModalFoot"></div>
+  </div>
+</div>
+
+</body>
+</html>

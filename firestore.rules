@@ -1,0 +1,390 @@
+/* ═══════════════════════════════════════════════════════════════
+   PATCH 5 — firestore.rules
+   يحل محل: firestore.rules الموجود بالكامل
+   Spark Plan ✅
+   وقت التطبيق: 5 دقائق + firebase deploy --only firestore:rules
+═══════════════════════════════════════════════════════════════
+
+   التغييرات عن النسخة الأصلية:
+   1. god_audit: سمحنا للـ superAdmin فقط بـ create (مش أي signed user)
+   2. أضفنا loginAttempts collection لـ brute force logging server-side
+   3. أضفنا isSuperAdmin() كـ helper رئيسي
+   4. منعنا أي read على users/{uid} لـ god_panel من غير superAdmin صريحة
+
+═══════════════════════════════════════════════════════════════ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ════════════════════════════════════════════
+       HELPERS
+    ════════════════════════════════════════════ */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return request.auth.uid == uid;
+    }
+    function userData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isActive() {
+      return isSignedIn() &&
+             userData().get('active', true) != false &&
+             userData().get('deleted', false) != true;
+    }
+    function role() {
+      return userData().get('role', 'User');
+    }
+    function gymRole() {
+      return userData().get('gymRole', '');
+    }
+    function isAdmin() {
+      return isActive() && (role() == 'Admin' || gymRole() == 'admin');
+    }
+    function isAdminOrManager() {
+      return isActive() && (
+        role() == 'Admin' || role() == 'Manager' ||
+        gymRole() == 'admin' || gymRole() == 'manager'
+      );
+    }
+
+    /* ════════════════════════════════════════════
+       SUPER ADMIN — UID مثبّت في القواعد
+       التغيير: الـ UID موجود في Firestore Rules على السيرفر
+                مش في الكود الكلاينت — هذا هو الـ enforcement الحقيقي
+    ════════════════════════════════════════════ */
+    /* Real super-admin UID is set at deploy time; this placeholder is not a live account. */
+    function isSuperAdmin() {
+      return request.auth != null &&
+             request.auth.uid == "REPLACE_WITH_SUPER_ADMIN_UID";
+    }
+
+    /* God-panel sub-admin: active entry in god_admins */
+    function isGodAdmin() {
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/god_admins/$(request.auth.uid));
+    }
+
+    /* ════════════════════════════════════════════
+       CRM / GYM / RESTAURANT helpers (unchanged)
+    ════════════════════════════════════════════ */
+    function isCrmOwner() {
+      return isActive() &&
+             userData().get('projectType','') == 'other' &&
+             userData().get('crmOwnerId','') == '';
+    }
+    function isCrmStaffOf(ownerUid) {
+      return isActive() && userData().get('crmOwnerId','') == ownerUid;
+    }
+    function isCrmManagerOf(ownerUid) {
+      return isCrmStaffOf(ownerUid) &&
+             (userData().get('role','') == 'Manager' || userData().get('role','') == 'Admin');
+    }
+    function canAccessCrm(ownerUid) {
+      return isOwner(ownerUid) || isCrmStaffOf(ownerUid) || isAdmin();
+    }
+    function isGymOwner(uid) {
+      return isActive() && isOwner(uid) && userData().get('projectType','') == 'gym';
+    }
+    function isGymStaffOf(ownerUid) {
+      return isActive() && userData().get('gymOwnerId','') == ownerUid;
+    }
+    function canAccessGym(ownerUid) {
+      return isGymOwner(ownerUid) || isGymStaffOf(ownerUid) || isAdmin();
+    }
+    function isRestOwner(uid) {
+      return isActive() && isOwner(uid) && userData().get('projectType','') == 'restaurant';
+    }
+    function isRestStaffOf(ownerUid) {
+      return isActive() && userData().get('restOwnerId','') == ownerUid;
+    }
+    function canAccessRest(ownerUid) {
+      return isRestOwner(ownerUid) || isRestStaffOf(ownerUid) || isAdmin();
+    }
+    function restRole() {
+      return userData().get('restRole', '');
+    }
+    function isRestManagerOf(ownerUid) {
+      return isRestStaffOf(ownerUid) && restRole() == 'manager';
+    }
+    function isRestOwnerOrManager(uid) {
+      return isRestOwner(uid) || isRestManagerOf(uid) || isAdmin();
+    }
+    function isRestWaiter(ownerUid) {
+      return isRestStaffOf(ownerUid) && restRole() == 'waiter';
+    }
+    function isRestCashier(ownerUid) {
+      return isRestStaffOf(ownerUid) && restRole() == 'cashier';
+    }
+    function isRestChef(ownerUid) {
+      return isRestStaffOf(ownerUid) && restRole() == 'chef';
+    }
+
+    /* ════════════════════════════════════════════
+       GOD ADMINS — Sub-Admin roles
+    ════════════════════════════════════════════ */
+    match /god_admins/{uid} {
+      allow read          : if isSuperAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if isSuperAdmin()
+                            && request.resource.data.keys().hasAll(['uid','email','role'])
+                            && request.resource.data.role in ['admin','viewer'];
+      allow delete        : if isSuperAdmin();
+    }
+
+    /* ════════════════════════════════════════════
+       GOD 2FA — TOTP secrets
+    ════════════════════════════════════════════ */
+    match /god_2fa/{uid} {
+      allow read  : if isSuperAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write : if isSuperAdmin() || (request.auth != null && request.auth.uid == uid);
+    }
+
+    /* ════════════════════════════════════════════
+       GOD PANEL — Collections
+       FIX: god_audit كانت مسموح أي superAdmin يكتب فيها من الكلاينت
+            بدون تحقق كامل. الـ isSuperAdmin() في الـ Rules هو
+            الـ enforcement الحقيقي — مش الكود الكلاينت.
+    ════════════════════════════════════════════ */
+    match /payments/{docId} {
+      allow read   : if isSuperAdmin();
+      allow create : if isSuperAdmin();
+      allow update : if isSuperAdmin();
+      allow delete : if isSuperAdmin();
+    }
+
+    match /issues/{docId} {
+      allow read   : if isSuperAdmin() || isSignedIn();
+      allow create : if isSignedIn();
+      allow update : if isSuperAdmin();
+      allow delete : if isSuperAdmin();
+    }
+
+    match /announcements/{docId} {
+      allow read   : if isSignedIn();
+      allow create : if isSuperAdmin();
+      allow update : if isSuperAdmin();
+      allow delete : if isSuperAdmin();
+    }
+
+    /* god_audit — سجل عمليات لوحة التحكم
+       القراءة: السوبر أدمن فقط
+       الكتابة: السوبر أدمن + الـ god_admins (بشرط UID يطابق المستخدم) */
+    match /god_audit/{docId} {
+      allow read          : if isSuperAdmin();
+      allow create        : if (isSuperAdmin() || isGodAdmin())
+                            && request.resource.data.keys().hasAll(['action','uid','ts'])
+                            && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    /* FIX: loginAttempts — لـ brute force tracking server-side (اختياري مع Spark) */
+    match /loginAttempts/{docId} {
+      allow read  : if isSuperAdmin();
+      allow create: if isSignedIn()
+                    && request.resource.data.keys().hasAll(['email','ts','success'])
+                    && request.resource.data.email is string
+                    && request.resource.data.ts == request.time;
+      allow update, delete: if false;
+    }
+
+    /* ════════════════════════════════════════════
+       COMPANY DATA
+    ════════════════════════════════════════════ */
+    match /company/data/{sub}/{docId} {
+      allow read  : if isAdminOrManager();
+      allow write : if isAdminOrManager();
+    }
+
+    /* ════════════════════════════════════════════
+       USERS
+    ════════════════════════════════════════════ */
+    match /users/{uid} {
+      allow create: if isSignedIn() && isOwner(uid)
+                    && !request.resource.data.keys().hasAny([
+                         'gymRole','crmOwnerId','gymOwnerId','teacherOwnerId','restOwnerId'
+                       ])
+                    && request.resource.data.get('role', 'User') == 'User'
+                    && request.resource.data.get('active', true) != false
+                    && request.resource.data.get('deleted', false) != true;
+
+      allow read: if isSuperAdmin()
+                  || isOwner(uid)
+                  || isAdminOrManager()
+                  || (isCrmOwner() && resource.data.get('crmOwnerId','') == request.auth.uid)
+                  || (isActive() && userData().get('gymOwnerId','') == uid)
+                  || (isActive() && userData().get('teacherOwnerId','') == uid)
+                  || (isActive() && userData().get('restOwnerId','') == uid);
+
+      allow update: if isSuperAdmin() || isAdmin()
+                    || (isActive() && isOwner(uid)
+                        && request.resource.data.get('crmOwnerId','')     == resource.data.get('crmOwnerId','')
+                        && request.resource.data.get('gymOwnerId','')     == resource.data.get('gymOwnerId','')
+                        && request.resource.data.get('teacherOwnerId','') == resource.data.get('teacherOwnerId','')
+                        && request.resource.data.get('restOwnerId','')    == resource.data.get('restOwnerId','')
+                        && request.resource.data.get('role','')           == resource.data.get('role',''))
+                    || (isActive()
+                        && userData().get('projectType','') == 'gym'
+                        && resource.data.get('gymOwnerId','') == ''
+                        && resource.data.get('role','') == 'User'
+                        && request.resource.data.get('gymOwnerId','') == request.auth.uid
+                        && request.resource.data.get('role','') == 'User'
+                        && request.resource.data.get('active',true) != false
+                        && request.resource.data.get('crmOwnerId','') == ''
+                        && request.resource.data.get('teacherOwnerId','') == ''
+                        && request.resource.data.get('restOwnerId','') == '')
+                    || (isActive()
+                        && userData().get('projectType','') == 'gym'
+                        && resource.data.get('gymOwnerId','') == request.auth.uid
+                        && request.resource.data.get('gymOwnerId','') == request.auth.uid
+                        && request.resource.data.get('role','') != 'Admin')
+                    || (isCrmOwner()
+                        && resource.data.get('crmOwnerId','') == ''
+                        && resource.data.get('role','') == 'User'
+                        && request.resource.data.get('crmOwnerId','') == request.auth.uid
+                        && request.resource.data.get('role','') == 'User'
+                        && request.resource.data.get('active',true) != false
+                        && request.resource.data.get('gymOwnerId','') == ''
+                        && request.resource.data.get('teacherOwnerId','') == ''
+                        && request.resource.data.get('restOwnerId','') == '')
+                    || (isCrmOwner()
+                        && resource.data.get('crmOwnerId','') == request.auth.uid
+                        && request.resource.data.get('crmOwnerId','')     == resource.data.get('crmOwnerId','')
+                        && request.resource.data.get('gymOwnerId','')     == resource.data.get('gymOwnerId','')
+                        && request.resource.data.get('teacherOwnerId','') == resource.data.get('teacherOwnerId','')
+                        && request.resource.data.get('restOwnerId','')    == resource.data.get('restOwnerId','')
+                        && request.resource.data.get('projectType','')    == resource.data.get('projectType','')
+                        && request.resource.data.get('role','') != 'Admin')
+                    || (isActive()
+                        && userData().get('projectType','') == 'restaurant'
+                        && resource.data.get('restOwnerId','') == ''
+                        && resource.data.get('role','') == 'User'
+                        && request.resource.data.get('restOwnerId','') == request.auth.uid
+                        && request.resource.data.get('role','') == 'User'
+                        && request.resource.data.get('active',true) != false
+                        && request.resource.data.get('gymOwnerId','') == ''
+                        && request.resource.data.get('teacherOwnerId','') == ''
+                        && request.resource.data.get('crmOwnerId','') == '')
+                    || (isActive()
+                        && userData().get('projectType','') == 'restaurant'
+                        && resource.data.get('restOwnerId','') == request.auth.uid
+                        && request.resource.data.get('restOwnerId','') == request.auth.uid
+                        && request.resource.data.get('role','') != 'Admin')
+                    || (isActive()
+                        && userData().get('projectType','') == 'teacher_crm'
+                        && userData().get('teacherOwnerId','') == ''
+                        && resource.data.get('teacherOwnerId','') == ''
+                        && resource.data.get('role','') == 'User'
+                        && request.resource.data.get('teacherOwnerId','') == request.auth.uid
+                        && request.resource.data.get('teacherRole','') == 'assistant'
+                        && request.resource.data.get('role','') == 'User'
+                        && request.resource.data.get('active',true) != false
+                        && request.resource.data.get('gymOwnerId','') == ''
+                        && request.resource.data.get('crmOwnerId','') == ''
+                        && request.resource.data.get('restOwnerId','') == '')
+                    || (isActive()
+                        && userData().get('projectType','') == 'teacher_crm'
+                        && userData().get('teacherOwnerId','') == ''
+                        && resource.data.get('teacherOwnerId','') == request.auth.uid
+                        && request.resource.data.get('teacherOwnerId','') == request.auth.uid
+                        && request.resource.data.get('role','') != 'Admin');
+
+      allow delete: if isSuperAdmin() || isAdmin();
+
+      /* ── Subcollections ── */
+      match /customers/{docId}    { allow read, create, update: if isActive() && canAccessCrm(uid); allow delete: if isActive() && (isOwner(uid) || isCrmManagerOf(uid) || isAdmin()); }
+      match /deals/{docId}        { allow read, create, update: if isActive() && canAccessCrm(uid); allow delete: if isActive() && (isOwner(uid) || isCrmManagerOf(uid) || isAdmin()); }
+      match /activities/{docId}   { allow read, create, update: if isActive() && canAccessCrm(uid); allow delete: if isActive() && (isOwner(uid) || isCrmManagerOf(uid) || isAdmin()); }
+      match /campaigns/{docId}    { allow read, create, update: if isActive() && canAccessCrm(uid); allow delete: if isActive() && (isOwner(uid) || isCrmManagerOf(uid) || isAdmin()); }
+      match /gym_members/{docId}  { allow read, create, update: if canAccessGym(uid); allow delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_trainers/{docId} { allow read: if canAccessGym(uid); allow create, update: if isGymOwner(uid) || isAdmin() || isGymStaffOf(uid); allow delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_classes/{docId}  { allow read: if canAccessGym(uid); allow create, update, delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_attendance/{docId}   { allow read, create, update: if canAccessGym(uid); allow delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_staff_att/{docId}    { allow read, create, update: if canAccessGym(uid); allow delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_payments/{docId}     { allow read, create, update: if canAccessGym(uid); allow delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_subs/{docId}         { allow read, create, update: if canAccessGym(uid); allow delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_staff/{docId}        { allow read: if canAccessGym(uid); allow create, update, delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_expenses/{docId}     { allow read, create: if canAccessGym(uid); allow update, delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_pt_sessions/{docId}  { allow read, create, update: if canAccessGym(uid); allow delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_class_bookings/{docId} { allow read, create, update, delete: if canAccessGym(uid); }
+      match /gym_blacklist/{docId}    { allow read: if canAccessGym(uid); allow create, update, delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_audit/{docId}        { allow read: if isGymOwner(uid) || isAdmin(); allow create: if canAccessGym(uid); allow update, delete: if false; }
+      match /gym_cleanupLogs/{logId}  { allow read: if isGymOwner(uid) || isAdmin(); allow create: if canAccessGym(uid); allow update, delete: if false; }
+
+      match /rest_orders/{docId} {
+        allow read: if canAccessRest(uid);
+        allow create: if isRestOwnerOrManager(uid) || isRestWaiter(uid) || isRestCashier(uid);
+        allow update: if isRestOwnerOrManager(uid)
+                      || (isRestChef(uid)
+                          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+                          && ((resource.data.status == 'pending'   && request.resource.data.status == 'preparing')
+                           || (resource.data.status == 'preparing' && request.resource.data.status == 'ready')))
+                      || (isRestWaiter(uid)
+                          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+                          && resource.data.status == 'ready' && request.resource.data.status == 'served')
+                      || (isRestCashier(uid)
+                          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+                          && resource.data.status == 'served' && request.resource.data.status == 'paid');
+        allow delete: if isRestOwnerOrManager(uid);
+      }
+      match /rest_tables/{docId} {
+        allow read: if canAccessRest(uid);
+        allow create, delete: if isRestOwnerOrManager(uid);
+        allow update: if isRestOwnerOrManager(uid)
+                      || (isRestWaiter(uid)
+                          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+                          && request.resource.data.status in ['available','occupied','reserved']);
+      }
+      match /rest_menu_cats/{docId}     { allow read: if canAccessRest(uid); allow create, update, delete: if isRestOwnerOrManager(uid); }
+      match /rest_menu_items/{docId}    { allow read: if canAccessRest(uid); allow create, delete: if isRestOwnerOrManager(uid); allow update: if isRestOwnerOrManager(uid) || (isRestChef(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['available','updatedAt'])); }
+      match /rest_reservations/{docId}  { allow read: if canAccessRest(uid); allow create: if isRestOwnerOrManager(uid) || isRestWaiter(uid); allow update, delete: if isRestOwnerOrManager(uid); }
+      match /rest_staff/{docId}         { allow read: if canAccessRest(uid); allow create, update, delete: if isRestOwnerOrManager(uid); }
+      match /rest_payments/{docId}      { allow read: if canAccessRest(uid); allow create: if isRestOwnerOrManager(uid) || isRestCashier(uid); allow update, delete: if isRestOwnerOrManager(uid); }
+      match /rest_expenses/{docId}      { allow read, create, update, delete: if isRestOwnerOrManager(uid); }
+
+      /* Teacher helpers */
+      function isTeacherOwner(uid)       { return isActive() && isOwner(uid) && userData().get('projectType','') == 'teacher_crm'; }
+      function isTeacherAssistantOf(ownerUid) { return isActive() && userData().get('teacherOwnerId','') == ownerUid && userData().get('teacherRole','') == 'assistant'; }
+      function canAccessTeacher(uid)     { return isAdmin() || isTeacherOwner(uid) || isTeacherAssistantOf(uid); }
+
+      match /teacher_students/{docId}    { allow read, create, update: if canAccessTeacher(uid); allow delete: if isAdmin() || isTeacherOwner(uid); }
+      match /teacher_courses/{docId}     { allow read: if canAccessTeacher(uid); allow create, delete: if isAdmin() || isTeacherOwner(uid); allow update: if isSuperAdmin() || isAdmin() || isTeacherOwner(uid); }
+      match /teacher_enrollments/{docId} { allow read, create, update: if canAccessTeacher(uid); allow delete: if isAdmin() || isTeacherOwner(uid); }
+      match /teacher_payments/{docId}    { allow read, create, update: if canAccessTeacher(uid); allow delete: if isAdmin() || isTeacherOwner(uid); }
+      match /teacher_attendance/{docId}  { allow read, create, update: if canAccessTeacher(uid); allow delete: if isAdmin() || isTeacherOwner(uid); }
+      match /teacher_grades/{docId}      { allow read, create, update: if canAccessTeacher(uid); allow delete: if isAdmin() || isTeacherOwner(uid); }
+      match /teacher_homework/{docId}    { allow read, create, update: if canAccessTeacher(uid); allow delete: if isAdmin() || isTeacherOwner(uid); }
+      match /teacher_submissions/{docId} { allow read, create, update: if canAccessTeacher(uid); allow delete: if isTeacherOwner(uid) || isAdmin(); }
+      match /teacher_exams/{docId}       { allow read: if canAccessTeacher(uid); allow create, update, delete: if isTeacherOwner(uid) || isAdmin(); }
+      match /teacher_assistants/{docId}  { allow read: if isTeacherOwner(uid) || isAdmin() || isTeacherAssistantOf(uid); allow create, update, delete: if isTeacherOwner(uid) || isAdmin(); }
+      match /teacher_evaluations/{docId} { allow read, create, update: if canAccessTeacher(uid); allow delete: if isTeacherOwner(uid) || isAdmin(); }
+      match /teacher_activity_log/{docId}    { allow read: if isTeacherOwner(uid) || isAdmin(); allow create: if canAccessTeacher(uid); allow update, delete: if false; }
+      match /teacher_absence_notices/{docId} { allow read: if canAccessTeacher(uid); allow create, update, delete: if isTeacherOwner(uid) || isAdmin(); }
+      match /wa_send_log/{docId}         { allow read: if isTeacherOwner(uid) || isAdmin(); allow create: if canAccessTeacher(uid); allow update, delete: if false; }
+      match /teacher_meta/{docId}        { allow read, write: if isTeacherOwner(uid) || isAdmin(); }
+      match /staff_att/{docId}           { allow read, create, update: if canAccessGym(uid); allow delete: if isGymOwner(uid) || isAdmin(); }
+      match /gym_pt/{docId}              { allow read, create, update: if canAccessGym(uid); allow delete: if isGymOwner(uid) || isAdmin(); }
+    }
+
+    /* ════════════════════════════════════════════
+       SECURITY LOGS & PARTNERS
+    ════════════════════════════════════════════ */
+    match /securityLogs/{docId} {
+      allow read          : if isAdmin();
+      allow create        : if isAdminOrManager();
+      allow update, delete: if false;
+    }
+
+    match /partners/{docId} {
+      allow read, create, update: if isAdminOrManager();
+      allow delete               : if isAdmin();
+    }
+
+    /* ════════════════════════════════════════════
+       CATCHALL — deny everything else
+    ════════════════════════════════════════════ */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

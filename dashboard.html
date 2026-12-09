@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+
+    <title>CRM Pro - CRM System</title>
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='6' y='18' width='4' height='8' rx='1' fill='white'/%3E%3Crect x='12' y='13' width='4' height='13' rx='1' fill='white'/%3E%3Crect x='18' y='8' width='4' height='18' rx='1' fill='white'/%3E%3Crect x='24' y='11' width='4' height='15' rx='1' fill='rgba(255,255,255,0.5)'/%3E%3C/svg%3E">
+
+    <meta name="theme-color" content="#1e3a5f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://www.google.com/recaptcha/api.js?render=explicit" async defer></script>
+
+    <link rel="stylesheet" href="style.css?v=202605041252">
+    <link rel="stylesheet" href="edu_mobile_fix.css?v=202605041252">
+    <link rel="stylesheet" href="gym_mobile_fix.css?v=202605041252">
+    <link rel="stylesheet" href="restaurant_mobile_fix.css?v=202605041252">
+    
+    <script>
+    if(localStorage.getItem('crm_dark')==='1')document.documentElement.classList.add('dark-init');
+    </script>
+
+</head>
+<body>
+
+<div id="loader" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#020817;">
+  <div class="ldr-grid"></div>
+  <div class="ldr-glow ldr-glow1"></div>
+  <div class="ldr-glow ldr-glow2"></div>
+  <div class="ldr-wrap">
+    <div class="ldr-orb">
+      <div class="ldr-orb-inner">
+        <div class="ldr-orb-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="16" y="16" width="3" height="3" fill="#60a5fa" rx="1"/>
+          </svg>
+        </div>
+      </div>
+      <div class="ldr-ring ldr-ring1"></div>
+      <div class="ldr-ring ldr-ring2"></div>
+      <div class="ldr-ring ldr-ring3"></div>
+    </div>
+    <div class="ldr-name">CRM <span>Pro</span></div>
+    <div class="ldr-sub" id="loaderSteps">Initializing...</div>
+    <div class="ldr-track"><div class="ldr-fill" id="loaderBar"></div></div>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<div id="miniLoader" style="display:none;position:fixed;inset:0;z-index:8000;pointer-events:none;">
+  <div id="miniSpinner" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;background:var(--navy);border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 32px rgba(0,0,0,.3);">
+    <div style="width:22px;height:22px;border:2.5px solid rgba(255,255,255,.15);border-top-color:#60a5fa;border-radius:50%;animation:ldrSpin .7s linear infinite;"></div>
+  </div>
+</div>
+
+<div id="sessionWarn">
+  <i class="fas fa-clock" style="font-size:18px;color:#fbbf24;"></i>
+  <div style="flex:1;">
+    <div style="font-weight:700;">Session Expiring</div>
+    <div style="font-size:11.5px;">Auto sign-out in <strong id="sessionCountdown">60</strong>s</div>
+  </div>
+  <button onclick="resetSessionTimer()" style="background:var(--accent);border:none;color:#fff;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">Stay In</button>
+</div>
+
+<script type="module" src="firebase.js?v=202605041252"></script>
+<script>
+document.addEventListener('firebaseReady', function(){
+  var appScript = document.createElement('script');
+  appScript.src = 'app.js?v=202605041252';
+  appScript.onerror = function(){ console.error('[Loader] Failed to load app.js'); };
+  appScript.onload = function(){
+    var secScript = document.createElement('script');
+    secScript.src = 'security.js?v=202605041252';
+    secScript.onerror = function(){ console.error('[Loader] Failed to load security.js'); };
+    secScript.onload = function(){
+      var gymScript = document.createElement('script');
+      gymScript.src = 'gym.js?v=202605041252';
+      gymScript.onerror = function(){ console.error('[Loader] Failed to load gym.js'); };
+      gymScript.onload = function(){
+        var welcomeScript = document.createElement('script');
+        welcomeScript.src = 'gym_welcome.js?v=202605041252';
+        welcomeScript.onerror = function(){ console.error('[Loader] Failed to load gym_welcome.js'); };
+        welcomeScript.onload = function(){
+          var eduScript = document.createElement('script');
+          eduScript.src = 'edu.js?v=202605041252';
+          eduScript.onerror = function(){ console.error('[Loader] Failed to load edu.js'); };
+          eduScript.onload = function(){
+            var eduWelcomeScript = document.createElement('script');
+            eduWelcomeScript.src = 'edu_welcome.js?v=202605041252';
+            eduWelcomeScript.onerror = function(){ console.error('[Loader] Failed to load edu_welcome.js'); };
+            eduWelcomeScript.onload = function(){
+              var eduWaScript = document.createElement('script');
+              eduWaScript.src = 'edu_wa_auto.js?v=202605041252';
+              eduWaScript.onerror = function(){ console.error('[Loader] Failed to load edu_wa_auto.js'); };
+              eduWaScript.onload = function(){
+                var restScript = document.createElement('script');
+                restScript.src = 'restaurant.js?v=202605041252';
+                restScript.onerror = function(){ console.error('[Loader] Failed to load restaurant.js'); };
+                restScript.onload = function(){
+                  var restWelcomeScript = document.createElement('script');
+                  restWelcomeScript.src = 'restaurant_welcome.js?v=202605041252';
+                  restWelcomeScript.onerror = function(){ console.error('[Loader] Failed to load restaurant_welcome.js'); };
+                  restWelcomeScript.onload = function(){
+                    window._scriptsReady = true;
+                    if(window._pendingRender && window.render){
+                      window._pendingRender = false;
+                      window.render();
+                    } else if(window._authReady && window.render){
+                      window.render();
+                    }
+                  };
+                  document.body.appendChild(restWelcomeScript);
+                };
+                document.body.appendChild(restScript);
+              };
+              document.body.appendChild(eduWaScript);
+            };
+            document.body.appendChild(eduWelcomeScript);
+          };
+          document.body.appendChild(eduScript);
+        };
+        document.body.appendChild(welcomeScript);
+      };
+      document.body.appendChild(gymScript);
+    };
+    document.body.appendChild(secScript);
+  };
+  document.body.appendChild(appScript);
+});
+</script>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// CRM Pro — Instant Update System v3
+// يحدّث كل المستخدمين فوراً لما يتعمل deploy جديد
+// ══════════════════════════════════════════════════════════════
+
+// ── 1. Service Worker ──────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+
+      // فحص كل 2 دقيقة — مش 30 ثانية
+      setInterval(() => reg.update(), 120_000);
+
+      // لو في SW منتظر → اعرض banner للمستخدم
+      if (reg.waiting) _showUpdateBanner(reg.waiting);
+
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            _showUpdateBanner(nw);
+          }
+        });
+      });
+
+    }).catch(e => console.warn('[SW]', e));
+
+    // بعد ما SW يعمل skipWaiting → reload
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) { refreshing = true; window.location.reload(); }
+    });
+  });
+}
+
+// ── version.json polling — كل 2 دقيقة ─────────────────────
+(function() {
+  let lastVer = null;
+
+  async function checkVersion() {
+    try {
+      const res = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const { version } = await res.json();
+      if (!version) return;
+      if (lastVer === null) { lastVer = version; return; }
+      if (version !== lastVer) { lastVer = version; _showUpdateBanner(null); }
+    } catch(_) {}
+  }
+
+  setTimeout(() => { checkVersion(); setInterval(checkVersion, 120_000); }, 15_000);
+})();
+
+// ── Update Banner — المستخدم هو اللي يقرر ─────────────────
+function _showUpdateBanner(swWorker) {
+  // لو في banner موجود بالفعل → متعرضش تاني
+  if (document.getElementById('_update_banner')) return;
+
+  const banner = document.createElement('div');
+  banner.id = '_update_banner';
+  banner.setAttribute('role', 'alert');
+  banner.style.cssText = [
+    'position:fixed', 'bottom:24px', 'left:50%', 'transform:translateX(-50%)',
+    'z-index:99999', 'display:flex', 'align-items:center', 'gap:14px',
+    'background:#1e2235', 'border:1px solid rgba(99,102,241,.4)',
+    'border-radius:14px', 'padding:14px 20px', 'box-shadow:0 8px 32px rgba(0,0,0,.5)',
+    'font-family:inherit', 'min-width:320px', 'max-width:90vw',
+    'animation:_bannerIn .3s ease'
+  ].join(';');
+
+  banner.innerHTML = `
+    <style>
+      @keyframes _bannerIn {
+        from { opacity:0; transform:translateX(-50%) translateY(16px); }
+        to   { opacity:1; transform:translateX(-50%) translateY(0); }
+      }
+    </style>
+    <span style="font-size:20px">🔄</span>
+    <div style="flex:1">
+      <div style="font-size:.875rem;font-weight:600;color:#f0f2ff;margin-bottom:2px">
+        تحديث جديد متاح
+      </div>
+      <div style="font-size:.75rem;color:#9ca3af">
+        أي بيانات غير محفوظة ستضيع — احفظ أولاً
+      </div>
+    </div>
+    <button id="_update_now_btn" style="
+      padding:.45rem 1rem;border-radius:9px;border:none;cursor:pointer;
+      background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;
+      font-size:.8rem;font-weight:600;font-family:inherit;white-space:nowrap;
+    ">تحديث الآن</button>
+    <button id="_update_later_btn" style="
+      padding:.45rem .75rem;border-radius:9px;border:1px solid rgba(255,255,255,.1);
+      cursor:pointer;background:transparent;color:#9ca3af;
+      font-size:.8rem;font-family:inherit;white-space:nowrap;
+    ">لاحقاً</button>
+  `;
+
+  document.body.appendChild(banner);
+
+  document.getElementById('_update_now_btn').addEventListener('click', () => {
+    banner.remove();
+    if (swWorker) {
+      // أخبر الـ SW يعمل skipWaiting → controllerchange → reload
+      swWorker.postMessage({ type: 'SKIP_WAITING' });
+    } else {
+      window.location.reload(true);
+    }
+  });
+
+  document.getElementById('_update_later_btn').addEventListener('click', () => {
+    banner.remove();
+    // اعرض تاني بعد 5 دقايق لو لسه مفعّلش التحديث
+    setTimeout(() => _showUpdateBanner(swWorker), 5 * 60_000);
+  });
+}
+</script>
+<script src="edu_mobile_patch.js?v=202605041252"></script>
+</body>
+</html>

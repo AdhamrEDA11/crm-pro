@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sign In — CRM Pro</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Crect x='6' y='18' width='4' height='8' rx='1' fill='white'/%3E%3Crect x='12' y='13' width='4' height='13' rx='1' fill='white'/%3E%3Crect x='18' y='8' width='4' height='18' rx='1' fill='white'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#060a14">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+        html,body{min-height:100%;font-family:'Inter',sans-serif;background:#060a14;color:#f0f2ff;-webkit-font-smoothing:antialiased;}
+        body::before{content:'';position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+        .orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;}
+        .orb1{width:550px;height:550px;top:-180px;left:-120px;background:rgba(99,102,241,0.14);}
+        .orb2{width:480px;height:480px;bottom:-150px;right:-100px;background:rgba(59,130,246,0.12);}
+        .page{position:relative;z-index:1;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:1.25rem;}
+        .card{width:100%;max-width:440px;background:#0f1520;border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:2rem 1.75rem;box-shadow:0 32px 80px rgba(0,0,0,0.5);}
+        .card-head{display:flex;align-items:center;gap:.85rem;margin-bottom:1.75rem;}
+        .logo-mark{width:46px;height:46px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;color:#fff;}
+        .card-head h1{font-size:1.35rem;font-weight:700;letter-spacing:-.02em;line-height:1.2;}
+        .card-head p{font-size:.82rem;color:#6b7280;margin-top:.2rem;}
+        .tabs{display:flex;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:3px;margin-bottom:1.5rem;}
+        .tab{flex:1;padding:.55rem;border-radius:8px;border:none;background:transparent;color:#6b7280;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;}
+        .tab.on{background:#161d2e;color:#f0f2ff;box-shadow:0 1px 6px rgba(0,0,0,.4);}
+        .google-btn{width:100%;padding:.75rem;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#f0f2ff;font-family:inherit;font-size:.9rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:.6rem;cursor:pointer;transition:all .2s;margin-bottom:1.25rem;}
+        .google-btn:hover{background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.18);}
+        .divider{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;}
+        .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.07);}
+        .divider span{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#4b5563;}
+        .field{display:flex;flex-direction:column;gap:.45rem;margin-bottom:1rem;}
+        .field label{font-size:.8rem;font-weight:600;color:#9ca3af;}
+        .inp-wrap{position:relative;}
+        .inp-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#4b5563;font-size:.8rem;pointer-events:none;}
+        input[type=email],input[type=password],input[type=text]{width:100%;padding:.72rem 1rem .72rem 2.25rem;background:#0a0f1a;border:1px solid rgba(255,255,255,0.09);border-radius:10px;color:#f0f2ff;font-family:inherit;font-size:.9rem;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;}
+        input:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,0.15);}
+        input::placeholder{color:#374151;}
+        .forgot-row{display:flex;justify-content:flex-end;margin-top:-.4rem;margin-bottom:.9rem;}
+        .forgot{font-size:.8rem;color:#6366f1;text-decoration:none;font-weight:500;cursor:pointer;transition:opacity .2s;}
+        .forgot:hover{opacity:.75;}
+        .submit-btn{width:100%;padding:.82rem;border-radius:11px;border:none;background:linear-gradient(135deg,#2563eb,#6366f1);color:#fff;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;box-shadow:0 0 28px rgba(99,102,241,.3);transition:all .25s;display:flex;align-items:center;justify-content:center;gap:.5rem;margin-bottom:1.1rem;}
+        .submit-btn:hover{box-shadow:0 0 44px rgba(99,102,241,.45);transform:translateY(-2px);}
+        .submit-btn:active{transform:translateY(0);}
+        .submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+        .spin{animation:spin .7s linear infinite;display:none;}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .bottom-txt{text-align:center;font-size:.82rem;color:#6b7280;}
+        .bottom-txt a{color:#6366f1;font-weight:600;text-decoration:none;cursor:pointer;}
+        .alert{display:none;padding:.65rem .9rem;border-radius:9px;font-size:.82rem;font-weight:500;margin-bottom:.9rem;align-items:center;gap:.5rem;}
+        .alert.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#fca5a5;display:flex;}
+        .alert.ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);color:#6ee7b7;display:flex;}
+        .two-col{display:flex;gap:.75rem;}
+        .two-col .field{flex:1;}
+        .strength-bar{height:3px;background:rgba(255,255,255,0.07);border-radius:3px;margin-top:8px;margin-bottom:2px;overflow:hidden;}
+        .strength-fill{height:100%;border-radius:3px;width:0;transition:width .3s,background .3s;}
+        .strength-label{font-size:.7rem;margin-top:3px;margin-bottom:0;color:#6b7280;min-height:16px;}
+        .pt-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem;margin-top:.25rem;}
+        .pt-card{display:flex;align-items:center;gap:.5rem;padding:.6rem .75rem;background:#0a0f1a;border:1.5px solid rgba(255,255,255,0.08);border-radius:9px;cursor:pointer;transition:all .2s;font-size:.78rem;color:#9ca3af;}
+        .pt-card i{font-size:.85rem;width:16px;text-align:center;flex-shrink:0;}
+        .pt-card:hover{border-color:rgba(255,255,255,0.18);color:#f0f2ff;}
+        .pt-card.selected{border-color:#6366f1;background:rgba(99,102,241,0.1);color:#a5b4fc;}
+        .pt-card.selected i{color:#6366f1;}
+        @media(max-width:480px){.card{padding:1.5rem 1.25rem;border-radius:16px;}.page{padding:1rem;}.two-col{flex-direction:column;gap:0;}}
+        .hp-field{position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0;overflow:hidden;pointer-events:none;tab-index:-1;}
+    </style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="page">
+  <div class="card">
+
+    <div class="card-head">
+      <div class="logo-mark">CRM</div>
+      <div>
+        <h1 id="cardTitle">Welcome back</h1>
+        <p id="cardSub">Sign in to your workspace</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" id="tab-login"  onclick="switchTab('login')">Sign In</button>
+      <button class="tab"    id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+    </div>
+
+    <div class="alert" id="alert">
+      <i class="fas fa-circle-exclamation"></i>
+      <span id="alert-msg"></span>
+    </div>
+
+    
+    <div id="form-login">
+      <button class="google-btn" onclick="doGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <div class="divider"><span>or sign in with email</span></div>
+      <div class="field">
+        <label>Email Address</label>
+        <div class="inp-wrap">
+          <i class="fas fa-envelope inp-icon"></i>
+          <input type="email" id="li_email" placeholder="you@company.com" autocomplete="email">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="inp-wrap">
+          <i class="fas fa-lock inp-icon"></i>
+          <input type="password" id="li_pass" placeholder="••••••••" autocomplete="current-password">
+        </div>
+      </div>
+      <div class="forgot-row">
+        <span class="forgot" onclick="doForgot()">Forgot password?</span>
+      </div>
+      <button class="submit-btn" id="loginBtn" onclick="doLogin()">
+        <i class="fas fa-circle-notch spin" id="loginSpin"></i>
+        <i class="fas fa-sign-in-alt"       id="loginIcon"></i>
+        Sign In
+      </button>
+      <div class="bottom-txt">No account? <a onclick="switchTab('signup')">Register here</a></div>
+    </div>
+
+    
+    <div id="form-signup" style="display:none">
+      <button class="google-btn" onclick="doGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <div class="divider"><span>or create with email</span></div>
+      <div class="two-col">
+        <div class="field">
+          <label>First Name *</label>
+          <input type="text" id="rg_fn" placeholder="Ahmed" autocomplete="given-name">
+        </div>
+        <div class="field">
+          <label>Last Name</label>
+          <input type="text" id="rg_ln" placeholder="Mohamed" autocomplete="family-name">
+        </div>
+      </div>
+      <div class="field">
+        <label>Email *</label>
+        <div class="inp-wrap">
+          <i class="fas fa-envelope inp-icon"></i>
+          <input type="email" id="rg_em" placeholder="you@company.com" autocomplete="email">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password *</label>
+        <div class="inp-wrap">
+          <i class="fas fa-lock inp-icon"></i>
+          <input type="password" id="rg_pw" placeholder="Min 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strFill"></div></div>
+        <div class="strength-label" id="strLabel"></div>
+      </div>
+      <div class="field">
+        <label>Confirm Password *</label>
+        <div class="inp-wrap">
+          <i class="fas fa-lock inp-icon"></i>
+          <input type="password" id="rg_pw2" placeholder="••••••••" autocomplete="new-password">
+        </div>
+      </div>
+      
+      <div class="field">
+        <label>What are you managing? *</label>
+        <div class="pt-grid" id="ptGrid">
+          <div class="pt-card" onclick="selectPT('gym')"           id="pt_gym">           <i class="fas fa-dumbbell"></i><span>Gym / Sports Club</span></div>
+          <div class="pt-card" onclick="selectPT('teacher_crm')"   id="pt_teacher_crm">   <i class="fas fa-chalkboard-teacher"></i><span>Teacher CRM</span></div>
+          <div class="pt-card" onclick="selectPT('clinic')"        id="pt_clinic">        <i class="fas fa-heartbeat"></i><span>Clinic</span></div>
+          <div class="pt-card" onclick="selectPT('restaurant')"    id="pt_restaurant">    <i class="fas fa-utensils"></i><span>Restaurant</span></div>
+          <div class="pt-card" onclick="selectPT('real_estate')"   id="pt_real_estate">   <i class="fas fa-building"></i><span>Real Estate</span></div>
+          <div class="pt-card" onclick="selectPT('retail')"        id="pt_retail">        <i class="fas fa-store"></i><span>Retail / Shop</span></div>
+          <div class="pt-card" onclick="selectPT('freelance')"     id="pt_freelance">     <i class="fas fa-laptop-code"></i><span>Freelance</span></div>
+          <div class="pt-card" onclick="selectPT('general_sales')" id="pt_general_sales"> <i class="fas fa-chart-line"></i><span>Sales / B2B</span></div>
+          <div class="pt-card" onclick="selectPT('ngo')"           id="pt_ngo">           <i class="fas fa-hands-helping"></i><span>NGO</span></div>
+          <div class="pt-card" onclick="selectPT('other')"         id="pt_other">         <i class="fas fa-cog"></i><span>Other</span></div>
+        </div>
+        <input type="hidden" id="rg_pt" value="">
+      </div>
+
+      <div class="hp-field" aria-hidden="true">
+        <label for="hp_website">Website</label>
+        <input type="text" id="hp_website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <button class="submit-btn" id="signupBtn" onclick="doSignup()">
+        <i class="fas fa-circle-notch spin" id="signupSpin"></i>
+        <i class="fas fa-user-plus"         id="signupIcon"></i>
+        Create Account
+      </button>
+      <div class="bottom-txt">Already have an account? <a onclick="switchTab('login')">Sign In</a></div>
+    </div>
+
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {
+  getAuth, onAuthStateChanged,
+  signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  signInWithPopup, GoogleAuthProvider,
+  sendPasswordResetEmail, sendEmailVerification,
+  browserLocalPersistence, setPersistence, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const app  = initializeApp({
+  apiKey:            "AIzaSyADBjDBVaUf9axFugJd05dcpoULx5cBdJ0",
+  authDomain:        "crm-pro-v2-c965b.firebaseapp.com",
+  projectId:         "crm-pro-v2-c965b",
+  storageBucket:     "crm-pro-v2-c965b.firebasestorage.app",
+  messagingSenderId: "226400560500",
+  appId:             "1:226400560500:web:b37669d6ae25c4162eb821"
+});
+const auth = getAuth(app);
+const db   = getFirestore(app);
+await setPersistence(auth, browserLocalPersistence).catch(()=>{});
+
+const ALLOWED_DOMAINS = new Set([
+  'gmail.com','googlemail.com',
+  'yahoo.com','yahoo.co.uk','yahoo.fr','yahoo.de','yahoo.es','yahoo.it',
+  'yahoo.com.au','yahoo.com.ar','yahoo.com.br','yahoo.co.in',
+  'outlook.com','outlook.fr','outlook.de','outlook.es','outlook.it',
+  'outlook.co.uk','outlook.com.au','outlook.com.ar','outlook.com.br',
+  'hotmail.com','hotmail.co.uk','hotmail.fr','hotmail.de','hotmail.es',
+  'hotmail.it','hotmail.com.ar','hotmail.com.br','hotmail.com.au',
+  'live.com','live.co.uk','live.fr','live.de','live.com.ar','live.com.au',
+  'msn.com','icloud.com','me.com','mac.com',
+  'proton.me','protonmail.com','protonmail.ch',
+  'zoho.com','zohomail.com',
+  'yandex.com','yandex.ru','yandex.ua',
+  'aol.com','aim.com',
+  'mail.com','email.com','gmx.com','gmx.de','gmx.net','gmx.at',
+  'web.de','freenet.de','t-online.de',
+  'orange.fr','sfr.fr','laposte.net','free.fr','wanadoo.fr',
+  'libero.it','virgilio.it','tin.it','alice.it','tiscali.it',
+  'terra.com.br','uol.com.br','bol.com.br','ig.com.br',
+  'rediffmail.com','in.com',
+  'naver.com','daum.net','kakao.com','nate.com',
+  '163.com','126.com','qq.com','sina.com','yeah.net',
+  'mail.ru','inbox.ru','list.ru','bk.ru'
+]);
+
+function isAllowedEmail(email) {
+  const domain = email.split('@')[1]?.toLowerCase();
+  return domain ? ALLOWED_DOMAINS.has(domain) : false;
+}
+
+window._signingUp = false;
+onAuthStateChanged(auth, user => {
+  if(user && !window._signingUp) {
+    if(!user.emailVerified && user.providerData[0]?.providerId === 'password') {
+      showAlert('📧 Please verify your email before signing in. Check your inbox.', 'err');
+      signOut(auth);
+      return;
+    }
+    window.location.replace("dashboard.html");
+  }
+});
+
+function showAlert(msg, type='err'){
+  const el = document.getElementById('alert');
+  el.className = 'alert ' + type;
+  document.getElementById('alert-msg').textContent = msg;
+}
+function hideAlert(){ document.getElementById('alert').className = 'alert'; }
+
+function setLoading(id, on){
+  document.getElementById(id+'Spin').style.display = on ? 'inline-block' : 'none';
+  document.getElementById(id+'Icon').style.display = on ? 'none' : 'inline-block';
+  document.getElementById(id+'Btn').disabled = on;
+}
+
+window.doLogin = async function(){
+  hideAlert();
+  const em = document.getElementById('li_email').value.trim();
+  const pw = document.getElementById('li_pass').value;
+  if(!em || !pw){ showAlert('Please fill in all fields.'); return; }
+  setLoading('login', true);
+  try {
+    const cred = await signInWithEmailAndPassword(auth, em, pw);
+    if(!cred.user.emailVerified && cred.user.providerData[0]?.providerId === 'password') {
+      await signOut(auth);
+      setLoading('login', false);
+      showAlert('📧 Email not verified. Please check your inbox and click the verification link.');
+      return;
+    }
+  } catch(e) {
+    setLoading('login', false);
+    const bad = ['auth/wrong-password','auth/user-not-found','auth/invalid-credential','auth/invalid-login-credentials'];
+    if(bad.includes(e.code))             showAlert('Wrong email or password.');
+    else if(e.code==='auth/too-many-requests') showAlert('Too many attempts. Try again later.');
+    else showAlert('Login failed. Please try again.');
+  }
+};
+
+window.doSignup = async function(){
+  hideAlert();
+  const fn  = document.getElementById('rg_fn').value.trim();
+  const ln  = document.getElementById('rg_ln').value.trim();
+  const em  = document.getElementById('rg_em').value.trim().toLowerCase();
+  const pw  = document.getElementById('rg_pw').value;
+  const pw2 = document.getElementById('rg_pw2').value;
+  const pt  = document.getElementById('rg_pt').value;
+
+  const hp = document.getElementById('hp_website').value;
+  if(hp){ return; }
+
+  if(!fn || !em || !pw){ showAlert('Please fill in all required fields.'); return; }
+  if(!pt){ showAlert('Please select your business type.'); return; }
+  if(pw.length < 8)    { showAlert('Password must be at least 8 characters.'); return; }
+  if(pw !== pw2)        { showAlert('Passwords do not match.'); return; }
+
+  if(!isAllowedEmail(em)){
+    showAlert('⚠️ Please use a valid email address (e.g. Gmail, Outlook, Yahoo, iCloud).');
+    return;
+  }
+
+  setLoading('signup', true);
+  window._signingUp = true;
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, em, pw);
+    await setDoc(doc(db,'users',cred.user.uid),{
+      firstName: fn, lastName: ln, email: em,
+      role: 'User', active: true,
+      projectType: pt,
+      teacherRole: pt === 'teacher_crm' ? 'teacher' : null,
+      emailVerified: false,
+      createdAt: serverTimestamp()
+    });
+
+    await sendEmailVerification(cred.user);
+    await signOut(auth);
+    window._signingUp = false;
+    setLoading('signup', false);
+
+    showAlert('✅ Account created! We sent a verification email to ' + em + '. Please check your inbox and click the link to activate your account.', 'ok');
+    ['rg_fn','rg_fn','rg_ln','rg_em','rg_pw','rg_pw2'].forEach(id => {
+      const el = document.getElementById(id); if(el) el.value = '';
+    });
+    document.getElementById('rg_pt').value = '';
+    document.querySelectorAll('.pt-card').forEach(el => el.classList.remove('selected'));
+
+  } catch(e) {
+    window._signingUp = false;
+    setLoading('signup', false);
+    if(e.code==='auth/email-already-in-use') showAlert('Email already registered. Try signing in.');
+    else if(e.code==='auth/weak-password')   showAlert('Password is too weak.');
+    else showAlert('Registration failed. Please try again.');
+  }
+};
+
+window.doGoogle = async function(){
+  hideAlert();
+  window._signingUp = true;
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    await signInWithPopup(auth, provider);
+    window.location.replace('dashboard.html');
+  } catch(e) {
+    window._signingUp = false;
+    if(e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request')
+      showAlert('Google sign-in failed. Try again.');
+  }
+};
+
+window.doForgot = async function(){
+  hideAlert();
+  const em = document.getElementById('li_email').value.trim();
+  if(!em){ showAlert('Enter your email address first.'); return; }
+  try {
+    await sendPasswordResetEmail(auth, em);
+    showAlert('Reset link sent! Check your email.', 'ok');
+  } catch(e) {
+    showAlert('Could not send reset email. Check the address.');
+  }
+};
+</script>
+
+<script>
+function switchTab(t){
+  var isLogin = t==='login';
+  document.getElementById('form-login').style.display  = isLogin ? 'block':'none';
+  document.getElementById('form-signup').style.display = isLogin ? 'none':'block';
+  document.getElementById('tab-login').classList.toggle('on', isLogin);
+  document.getElementById('tab-signup').classList.toggle('on', !isLogin);
+  document.getElementById('cardTitle').textContent = isLogin ? 'Welcome back':'Get started';
+  document.getElementById('cardSub').textContent   = isLogin ? 'Sign in to your workspace':'Create your free account';
+  document.getElementById('alert').className = 'alert';
+}
+window.switchTab = switchTab;
+
+function selectPT(val){
+  document.getElementById('rg_pt').value = val;
+  document.querySelectorAll('.pt-card').forEach(function(el){ el.classList.remove('selected'); });
+  var sel = document.getElementById('pt_'+val);
+  if(sel) sel.classList.add('selected');
+}
+window.selectPT = selectPT;
+
+function checkStrength(pw){
+  var fill=document.getElementById('strFill'), label=document.getElementById('strLabel');
+  if(!pw){fill.style.width='0';label.textContent='';return;}
+  var s=0;
+  if(pw.length>=8)s++; if(pw.length>=12)s++;
+  if(/[A-Z]/.test(pw))s++; if(/[0-9]/.test(pw))s++; if(/[^A-Za-z0-9]/.test(pw))s++;
+  var lvl=[{w:'20%',c:'#ef4444',t:'Very weak'},{w:'40%',c:'#f97316',t:'Weak'},{w:'60%',c:'#eab308',t:'Fair'},{w:'80%',c:'#22c55e',t:'Good'},{w:'100%',c:'#10b981',t:'Strong'}];
+  var l=lvl[Math.min(s-1,4)]||lvl[0];
+  fill.style.width=l.w; fill.style.background=l.c;
+  label.textContent=l.t; label.style.color=l.c;
+}
+window.checkStrength = checkStrength;
+
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter') return;
+  if(document.getElementById('tab-login').classList.contains('on')) window.doLogin&&window.doLogin();
+  else window.doSignup&&window.doSignup();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+/* ============================================================
+   RESTAURANT MOBILE FIX  –  responsive overrides for restaurant.js pages
+   All inline-style grids are overridden via [style*="..."]
+   ============================================================ */
+
+/* ── Shared: inputs / buttons touch-friendly (outside media query) ──── */
+#restTablesContent input,  #restTablesContent select,
+#restOrdersContent input,  #restOrdersContent select,
+#restMenuContent   input,  #restMenuContent   select,
+#restResContent    input,  #restResContent    select,
+#restStaffContent  input,  #restStaffContent  select,
+#restPayContent    input,  #restPayContent    select,
+#restExpContent    input,  #restExpContent    select,
+#settContent       input,  #settContent       select { min-height: 44px; font-size: 14px !important; }
+
+/* ── Payments table: override the overflow:hidden that blocks scroll ── */
+/* Uses [style*=] to target the exact inline-style div, not a .card class */
+#restPayContent [style*="overflow:hidden"] {
+  overflow-x: auto    !important;
+  overflow-y: visible !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+#restPayContent [style*="overflow:hidden"] table { min-width: 480px; }
+
+/* ── Expenses table: same override ─────────────────────────────────── */
+/* NOTE: the Add-Expense modal is the LAST child of #restExpContent,    */
+/* so we must NOT use :last-child — we target the inline overflow style  */
+#restExpContent [style*="overflow:hidden"] {
+  overflow-x: auto    !important;
+  overflow-y: visible !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+#restExpContent [style*="overflow:hidden"] table { min-width: 520px; }
+
+/* ============================================================
+   MOBILE breakpoint  ≤ 768px
+   ============================================================ */
+@media (max-width: 768px) {
+
+  .page-body { padding: 12px !important; }
+
+  /* ── DASHBOARD ─────────────────────────────────────────── */
+
+  /* KPI strip: auto-fit 180px → 2-col */
+  #restDashContent [style*="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"],
+  #restDashContent [style*="grid-template-columns: repeat(auto-fit,minmax(180px,1fr))"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Revenue chart + Tables overview: 2-col → 1 col */
+  #restDashContent [style*="grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px"],
+  #restDashContent [style*="grid-template-columns: 1fr 1fr;gap:16px;margin-bottom:16px"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* Active orders + Top selling: 2-col → 1 col */
+  #restDashContent [style*="grid-template-columns:1fr 1fr;gap:16px"],
+  #restDashContent [style*="grid-template-columns: 1fr 1fr;gap:16px"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* ── TABLES ──────────────────────────────────────────────  */
+
+  /* Action bar: stack */
+  #restTablesContent > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  #restTablesContent > div:first-child > div:last-child {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  #restTablesContent > div:first-child > div:last-child .btn {
+    flex: 1 1 calc(50% - 6px) !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    font-size: 13px !important;
+  }
+
+  /* Table grid: auto-fill 150px → 2-col */
+  #restTablesContent [style*="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"],
+  #restTablesContent [style*="grid-template-columns: repeat(auto-fill,minmax(150px,1fr))"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* ── ORDERS ──────────────────────────────────────────────  */
+
+  /* Action bar: stack */
+  #restOrdersContent > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  #restOrdersContent > div:first-child > div:last-child { width: 100% !important; }
+  #restOrdersContent > div:first-child .btn {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+  }
+
+  /* New Order Modal: type + table → 1 col */
+  #restNewOrderModal [style*="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px"],
+  #restNewOrderModal [style*="grid-template-columns: 1fr 1fr;gap:12px;margin-bottom:16px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* New Order Modal: shrink menu item list height */
+  #roMenuItems { max-height: 150px !important; }
+
+  /* New Order Modal wrapper: full width, tighter */
+  #restNewOrderModal > div {
+    max-width: 100% !important;
+    margin-top: 10px !important;
+    border-radius: 14px !important;
+  }
+
+  /* ── MENU ────────────────────────────────────────────────  */
+
+  /* Action bar: stack */
+  #restMenuContent > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  #restMenuContent > div:first-child > div:last-child {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+  #restMenuContent > div:first-child > div:last-child .btn {
+    flex: 1 1 calc(50% - 6px) !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+  }
+
+  /* Menu items auto-fill 220px → 1 col */
+  #restMenuContent [style*="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"],
+  #restMenuContent [style*="grid-template-columns: repeat(auto-fill,minmax(220px,1fr))"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* ── RESERVATIONS ────────────────────────────────────────  */
+
+  /* Action bar: stack */
+  #restResContent > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  #restResContent > div:first-child .btn {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+  }
+
+  /* Reservation card action buttons: wrap */
+  #restResContent [style*="display:flex;align-items:center;gap:8px"] {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  /* Add Reservation Modal: 2-col form → 1 col */
+  #restAddResModal [style*="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px"],
+  #restAddResModal [style*="grid-template-columns: 1fr 1fr;gap:12px;margin-bottom:12px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* ── STAFF ───────────────────────────────────────────────  */
+
+  /* Action bar: stack */
+  #restStaffContent > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  #restStaffContent > div:first-child .btn {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+  }
+
+  /* Staff cards auto-fill 240px → 1 col */
+  #restStaffContent [style*="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"],
+  #restStaffContent [style*="grid-template-columns: repeat(auto-fill,minmax(240px,1fr))"] {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  /* ── PAYMENTS ────────────────────────────────────────────  */
+
+  /* KPI strip: auto-fit 200px → 1fr 1fr */
+  #restPayContent [style*="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"],
+  #restPayContent [style*="grid-template-columns: repeat(auto-fit,minmax(200px,1fr))"] {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+  /* Table scroll handled above via [style*="overflow:hidden"] */
+
+  /* ── EXPENSES ────────────────────────────────────────────  */
+
+  /* Action bar: stack */
+  #restExpContent > div:first-child {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  #restExpContent > div:first-child .btn {
+    width: 100% !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+  }
+  /* Table scroll handled above via [style*="overflow:hidden"] */
+
+  /* ── REPORTS ─────────────────────────────────────────────  */
+
+  /* Revenue by type + Expenses by cat: 2-col → 1 col */
+  #restRepContent [style*="grid-template-columns:1fr 1fr;gap:16px"],
+  #restRepContent [style*="grid-template-columns: 1fr 1fr;gap:16px"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  /* Revenue vs Expenses table already has overflow-x:auto in the HTML */
+
+  /* ── SETTINGS ────────────────────────────────────────────  */
+
+  /* Profile hero: tighten padding */
+  #settContent > div:first-child {
+    padding: 18px 16px !important;
+    gap: 14px !important;
+  }
+
+  /* Account Info + Edit Profile side-by-side: 2-col → 1 col */
+  #settContent [style*="grid-template-columns:1.1fr 1fr;gap:18px;margin-bottom:20px"],
+  #settContent [style*="grid-template-columns: 1.1fr 1fr;gap:18px;margin-bottom:20px"] {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* First Name / Last Name: 2-col → 1 col */
+  #settContent [style*="grid-template-columns:1fr 1fr;gap:10px"],
+  #settContent [style*="grid-template-columns: 1fr 1fr;gap:10px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* Restaurant Info fields: 2-col → 1 col */
+  #settContent [style*="grid-template-columns:1fr 1fr;gap:14px"],
+  #settContent [style*="grid-template-columns: 1fr 1fr;gap:14px"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+} /* end @media 768px */
